@@ -133,7 +133,8 @@ export function createStory(W) {
   // the whole scene at once: what has to be done in it is done, the first answer is taken
   C.onSkip = () => { if (!C.on || fin === 1) return; const L = Q; ask = null; cur = null; Q = []; while (L.length) { const q = L.shift(); if (q.q) L.unshift(...q.o[0][1]); else if (q.f && !q.u) { Q = []; run(q.f); if (cur || Q.length) { Q.push(...L); return; } } } if (!cur) hush(); };
   addEventListener('keydown', e => { if (open || W.photoOn()) return; if (ask && !e.repeat && /^(Digit|Numpad)[123]$/.test(e.code)) { e.stopImmediatePropagation(); e.preventDefault(); pick(+e.code.slice(-1) - 1); return; }
-    if (C.on) { if (/^(Space|Enter|KeyE)$/.test(e.code)) { e.preventDefault(); if (!e.repeat) onward(); } if (!/^(Escape|KeyP|Pause|F\d+|KeyM)$/.test(e.code)) e.stopImmediatePropagation(); return; }
+    if (C.on) { if (/^(Space|Enter|KeyE)$/.test(e.code)) { e.preventDefault(); if (!e.repeat) onward(); } else if (e.code === 'KeyX' && !e.repeat && C.onSkip && !document.body.classList.contains('noskip')) { e.preventDefault(); C.onSkip(); }   // the mouse is captured by the game, so the button needs a key
+      if (!/^(Escape|KeyP|Pause|F\d+|KeyM)$/.test(e.code)) e.stopImmediatePropagation(); return; }
     if (on && !e.repeat && e.code === 'KeyH' && far()) { e.stopImmediatePropagation(); taxi(); } }, true);
   addEventListener('mousedown', e => { if (e.button || !(e.target instanceof HTMLCanvasElement) || open) return; if (FIGHT.on) FIGHT.throw(); else if (C.on) onward(); }, true);
   // ---------------------------------------------------------------- scenes: the two stand face to face, the camera goes round them
