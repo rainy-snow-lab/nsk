@@ -29,6 +29,8 @@ export function createBody(W) {
     const r = p.rig.from(m.skeleton.boneMatrices), q = o.g && G2[o.g] ? G2[o.g](o.gt) : null, w = q ? ease(clamp(o.w ?? o.gt / 0.35, 0, 1)) : 0, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * w), t = o.t || 0;
     if (o.nod) { r.rot(5, [1, 0, 0], 0.05 * Math.sin(t * 5.1) * o.nod); r.rot(5, [0, 0, 1], 0.045 * Math.sin(t * 2.3) * o.nod); r.rot(3, [0, 1, 0], 0.03 * Math.sin(t * 1.7) * o.nod); }
     if (o.look) { r.rot(4, [0, 1, 0], clamp(o.look, -1, 1) * 0.35); r.rot(5, [0, 1, 0], clamp(o.look, -1, 1) * 0.4); }
+    // a light run: leaning forward, the elbows bent, the hands swinging as they swung in the step
+    if (o.jog) { const k = o.jog; r.rot(1, [1, 0, 0], 0.13 * k); for (const [a, b, h, s] of [[7, 8, 9, 1], [15, 16, 17, -1]]) { if (s < 0 && o.fl) continue; const p0 = r.pos(h), T = [s * 0.2, 1.12 + Math.max(0, p0[2]) * 0.35, 0.16 + p0[2] * 0.75]; r.ik(a, b, h, p0.map((v, i) => v + (T[i] - v) * k), [s * 0.5, -0.3, -1]); } }
     if (q && q.hd) r.rot(5, [1, 0, 0], q.hd * w);
     if (o.fl) { const c = r.pos(3); r.ik(15, 16, 17, [-0.1, c[1] - 0.17, c[2] + 0.27], [-0.8, -0.7, -0.1]); const h = r.pos(17); r.palm(17, [0.75, 0.25, 0.6], [0.45, 0, -0.9]); o.fl.position.set(h[0] + 0.035, h[1] + 0.09, h[2] + 0.05); o.fl.rotation.set(0.32, 0, -0.12); }
     if (q) { if (q.L) { r.ik(7, 8, 9, mix(r.pos(9), q.L), q.lh); if (q.lf && w > 0.6) r.palm(9, q.lf, q.ln); } if (q.R && !o.fl) { r.ik(15, 16, 17, mix(r.pos(17), q.R), q.rh); if (q.rf && w > 0.6) r.palm(17, q.rf, q.rn); } if (q.hop) r.move(0, q.hop * w, 0); }
