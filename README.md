@@ -42,5 +42,6 @@ Please open an [issue](https://github.com/rainy-snow-lab/nsk/issues) and say whe
 The game code is released under the [MIT licence](LICENSE). That licence does not cover the map, the relief, or third-party models, textures and sounds. They have their own licences, listed below and in [`licenses.txt`](licenses.txt).
 
 - **Map:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) and [Overture Maps](https://docs.overturemaps.org/attribution/).
+- **Road signs:** several hundred real signs come from [Mapillary](https://www.mapillary.com) map features, © Mapillary contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The pictures of the signs are drawn by the game after GOST R 52290.
 - **Relief:** [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA.
 - **Dogs and the fox:** from the game [0 A.D.](https://github.com/0ad/0ad), © [Wildfire Games](http://www.wildfiregames.com/), [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/), modified and distributed under the same terms.
