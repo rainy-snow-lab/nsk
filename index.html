@@ -19,7 +19,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #poi{font-size:13px;opacity:.85;margin-top:2px;min-height:17px}
 #speed{position:fixed;right:18px;bottom:16px;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000c;pointer-events:none;display:none}
 #speed small{font-size:13px;font-weight:500;opacity:.8;margin-left:4px}
-#say{position:fixed;left:50%;top:74px;transform:translateX(-50%);background:#0b1020d0;border-left:4px solid #d0202a;padding:8px 16px;border-radius:8px;font-size:15px;pointer-events:none;max-width:86vw;text-align:center;display:none}
+#say{position:fixed;left:50%;top:74px;transform:translateX(-50%);background:#0b1020d0;border-left:4px solid #d0202a;padding:8px 16px;border-radius:8px;font-size:15px;pointer-events:none;max-width:86vw;text-align:center;display:none}body.story #say{top:212px}@media (max-height:520px){body.story #say{top:152px;max-width:46vw}}
 #hint{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#0b1020b8;padding:7px 14px;border-radius:9px;font-size:14px;pointer-events:none;width:max-content;max-width:min(94vw,1000px);box-sizing:border-box;text-align:center;display:none}
 #board{position:fixed;left:14px;top:128px;width:min(290px,52vw);background:#0b1020d8;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;pointer-events:none;display:none}
 #board>b{display:block;font-size:14px;margin-bottom:4px}#board div{display:flex;align-items:center;gap:7px;margin-top:3px}#board i{font-style:normal;font-weight:700;color:#fff;border-radius:5px;min-width:30px;text-align:center;padding:1px 4px;flex:none}#board span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}#board em{font-style:normal;color:#ffd166;white-space:nowrap}
@@ -2850,7 +2850,7 @@ function setUnder(on, S) { if (on) VEST.build(S); for (const s of metro) s.hall.
 function metroAlight(V, S) { SALON.metroOff(); const M = player.metro, t = S.tr.find(t => t.R === V.R); M.S = S; M.ride = null; M.ent = null; M.u = 0; M.v = t.v > (S.v0 + S.v1) / 2 ? S.v1 - 1 : S.v0 + 1; setUnder(true, S); }
 function metroUse() { const st = metroState(); if (!st) return false; const M = player.metro; if (st.k === 'sit') { const Q = M.in; Q.seat = st.q; Q.x = st.q[0] * (MCAR.HW - 0.42); Q.z = st.q[1]; player.yaw = Q.th - st.q[0] * Math.PI / 2 + Math.PI; player.pitch = -0.04; updateHud(); return true; } if (st.k === 'stand') { mStand(M.in); updateHud(); return true; }
   if (st.k === 'in') goHall({ S: st.e.S.i, e: st.e.end });
-  else if (st.k === 'on') { M.ride = st.V; M.in = null; }
+  else if (st.k === 'on') { M.ride = st.V; M.in = null; sayUntil = 0; $('say').style.display = 'none'; VOX.announce(''); }   // what was announced for the train opposite is not for this one
   else if (st.k === 'off') metroAlight(st.V, st.S);
   return true; }
 const _mw = {};
@@ -2864,7 +2864,10 @@ function mRideStep(dt, f, r, p) { const M = player.metro, c = mRideCar(M), th = 
   if (c) for (const m of c.userData.stand || []) { const near = !Q.seat && Math.abs(m.position.z - Q.z) < 0.9, want = near ? (Q.x > 0 ? -0.5 : 0.5) : m.userData.x0; m.position.x += (want - m.position.x) * Math.min(1, dt * 4); }
   const sn = Math.sin(th), cs = Math.cos(th); return [p.x + Q.sx * cs + Q.sz * sn, MCAR.FY + Q.eye - 0.06 + Math.sin(Q.bob) * 0.018, p.z - Q.sx * sn + Q.sz * cs]; }
 function mStand(Q) { if (!Q.seat) return; Q.x = Q.seat[0] * 0.5; Q.seat = null; }
-function updateMetroPlayer(dt, f, r) { const M = player.metro, S = M.S; if (S.vest) S.vest.visible = !M.ride;
+// in a story nobody stands on a platform for minutes: once the player is down there, the next train of each direction is brought nearer while it is still far in the tunnel
+function metroSoon(S) { for (const t of S.tr) { const goal = t.s + t.R.hl, k = t.R.stops.findIndex(q => Math.abs(q - goal) < 1); if (k < 0 || t.R.st[t.R.st.length - 1].i === S.i) continue; let a = null, b = null, near = false; for (const V of tVeh) { if (V.R.t !== 'subway') continue; if (V.R === t.R) { if (V.s < goal + 1 && (!a || V.s > a.s)) a = V; } else if (V.R.st[V.R.st.length - 1].i === t.R.st[0].i) { const q = V.R.s1 - V.s; if (q < 200) near = true; else if (q > 450 && (!b || V.s > b.s)) b = V; } }
+    if (!a && b && !k && !near) { a = b; a.R = t.R; a.s = goal - 1e4; a.dn = null; } if (!a || goal - a.s < 420) continue; a.s = goal - 300; a.si = k; a.wait = 0; a.v = t.R.T.v; t.eta = null; } }
+function updateMetroPlayer(dt, f, r) { const M = player.metro, S = M.S; if (S.vest) S.vest.visible = !M.ride; if (!M.ride && M.sn !== S.i && Math.abs(M.u) < HALL_L && QS().on) { M.sn = S.i; metroSoon(S); }
   if (M.ride && M.ride.si >= M.ride.R.stops.length && M.ride.wait > 0 && M.ride.wait < 1.6) { const V = M.ride, S2 = metro.find(x => x.i === V.R.st[V.R.st.length - 1].i); if (S2) { metroAlight(V, S2); toastUntil = performance.now() + 4000; elHint.style.display = 'block'; elHint.textContent = 'Конечная — поезд дальше не идёт'; return; } }
   if (M.ride) { const V = M.ride, R = V.R, cs = Math.max(R.s0, Math.min(R.s1, V.s - R.T.L * 1.5)), p = pointAt(R.P, cs), eye = mRideStep(dt, f, r, p); player.x = p.x; player.z = p.z; camera.position.set(eye[0], METRO_Y + eye[1], eye[2]); camera.rotation.set(player.pitch, player.yaw, 0); metroL.position.copy(camera.position);
     { let dm = 1e9; for (const s of R.st) dm = Math.min(dm, Math.abs(s.s - cs)); tunnel.visible = dm > HALL_L + 1; for (const S1 of metro) S1.tun.visible = !tunnel.visible; if (tunnel.visible) { tunnel.position.set(p.x, METRO_Y, p.z); tunnel.rotation.y = Math.atan2(p.tx, p.tz); MTX.tun.offset.x = cs / 8 % 1; } }
