@@ -24,7 +24,7 @@ const G2 = {
   // looking at the watch on the left wrist; arms spread for balance; a telephone held out in front of oneself
   watch: t => ({ L: [0.04, 1.27 + 0.006 * Math.sin(t * 2), 0.3], lh: [1, -0.5, 0.1], lf: [-1, 0.12, 0.1], ln: [0, 0.8, -0.6], hd: 0.3 }),
   arms: t => ({ L: [0.68, 1.36 + 0.1 * Math.sin(t * 5.3), 0.05], R: [-0.68, 1.36 + 0.1 * Math.sin(t * 5.3 + 2.4), 0.05], lh: [0.3, -1, -0.2], rh: [-0.3, -1, -0.2], lf: [1, 0.1, 0.1], rf: [-1, 0.1, 0.1], ln: [0, -1, 0], rn: [0, -1, 0] }),
-  selfie: t => ({ R: [-0.16, 1.78 + 0.01 * Math.sin(t * 1.3), 0.6], rh: [-0.6, -0.8, 0], rf: [0.1, 0.8, 0.5], rn: [0, 0.2, -1] }),
+  selfie: t => ({ R: [-0.44, 1.6 + 0.01 * Math.sin(t * 1.3), 0.52], rh: [-0.6, -0.8, 0], rf: [0.1, 0.8, 0.5], rn: [0, 0.2, -1] }),
   duck: () => ({ L: [0.16, 1.5, 0.22], R: [-0.16, 1.5, 0.22], lh: [1, -0.5, 0], rh: [-1, -0.5, 0], hd: 0.5 }),
 };
 export function createBody(W) {
@@ -60,7 +60,7 @@ body.cine #hud,body.cine #map,body.cine #hint,body.cine #keys,body.cine #board,b
   function put(cx, cy, cz, tx, ty, tz, fov) { const g = W.hD(tx, tz) - W.hD(cx, cz); camera.position.set(cx, Math.max(0.3, cy + g), cz); camera.lookAt(tx, ty + g, tz); W.fov(fov); }
   // the first free place of several: both sides, then nearer
   function pick(f) { for (const k of [1, 0.75, 0.5]) for (const s of [side, -side]) { const p = f(s, k); if (clear(p[0], p[1]) && sees(p[0], p[1], p[2], p[3]) && (!p[4] || sees(p[0], p[1], H.x, H.z) && sees(p[0], p[1], F.x, F.z))) { return { s, k }; } } return { s: side, k: 0.5 }; }
-  let side = 1; const S = {
+  let side = 1, cut = false; const S = {
     // over the hero's shoulder at the friend, and the other way round
     a: o => { const ux = F.x - H.x, uz = F.z - H.z, l = hyp(ux, uz) || 1, e = [ux / l, uz / l], P = (s, k) => [H.x - e[0] * 0.05 + e[1] * 0.46 * s * k, H.z - e[1] * 0.05 - e[0] * 0.46 * s * k, F.x, F.z]; const c = sh.c || (sh.c = pick(P)), p = P(c.s, c.k), d = Math.min(0.16, t * 0.025); put(p[0] + e[0] * d, 1.6, p[1] + e[1] * d, F.x - e[1] * 0.14 * c.s, F.ey || 1.47, F.z + e[0] * 0.14 * c.s, 40); },
     m: o => { const ux = H.x - F.x, uz = H.z - F.z, l = hyp(ux, uz) || 1, e = [ux / l, uz / l], P = (s, k) => [F.x - e[0] * 0.05 - e[1] * 0.46 * s * k, F.z - e[1] * 0.05 + e[0] * 0.46 * s * k, H.x, H.z]; const c = sh.c || (sh.c = pick(P)), p = P(c.s, c.k), d = Math.min(0.16, t * 0.025); put(p[0] + e[0] * d, 1.62, p[1] + e[1] * d, H.x + e[1] * 0.14 * c.s, 1.53, H.z - e[0] * 0.14 * c.s, 40); },
@@ -79,10 +79,12 @@ body.cine #hud,body.cine #map,body.cine #hint,body.cine #keys,body.cine #board,b
   const C = { H, F, get on() { return on; }, get kind() { return sh ? sh.k : ''; }, get t() { return t; }, get look() { return sh && sh.o; }, onSkip: null, G2,
     own: 0, fresh() { sh = null; },   // own: the scene belongs to nils.js, story.js leaves its keys alone
     begin(s = 1) { side = s; if (!on) { on = true; document.body.classList.add('cine'); W.lock(true); } sh = null; t = 0; },
-    shot(k, o = {}) { if (sh && sh.k === k && k.length < 4 && !o.new) return; sh = { k, o }; t = 0; },
+    shot(k, o = {}) { if (sh && sh.k === k && k.length < 4 && !o.new) return; sh = { k, o }; t = 0; cut = true; },
     end() { if (!on) return; on = false; sh = null; document.body.classList.remove('cine'); W.lock(false); W.near(false); },
     // called instead of the walk of the player
-    hold(dt) { if (!on) return false; t += dt; W.fill(0.38); if (sh) S[sh.k](sh.o); W.near(true); return true; },
+    hold(dt) { if (!on) return false; t += dt; W.fill(0.38); cut = false; if (sh) S[sh.k](sh.o); W.near(true); return true; },
+    // the shot was changed after the camera had been placed: once more, or somebody already hidden for the new shot is missing from the last picture of the old one
+    late() { if (!on || !cut || !sh) return; cut = false; S[sh.k](sh.o); },
     title(a, b, s = 5) { t1.textContent = a; t2.textContent = b; tt.classList.add('on'); document.body.classList.add('titled'); clearTimeout(tm); tm = setTimeout(C.untitle, s * 1000); W.chord([392, 494, 587, 784], 0.045); }, untitle() { clearTimeout(tm); tt.classList.remove('on'); document.body.classList.remove('titled'); } };
   return C;
 }
