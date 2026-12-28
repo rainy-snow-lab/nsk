@@ -2,7 +2,9 @@
 
 A 3D walking game set in Novosibirsk in winter. It covers the centre and north of the right bank, and the left bank with Karl Marx Square. You start on Lenin Square or at another place of your choice.
 
-Houses, roads and stops are built from map data, and the relief comes from a satellite elevation model. You can walk, ski, drive a car, and ride buses, trolleybuses, trams and the metro. The game itself is in Russian.
+Houses, roads and stops are built from map data, and the relief comes from a satellite elevation model. You can walk, ski, drive a car, and ride buses, trolleybuses, trams and the metro. The game speaks Russian and English; the switch is on the start screen.
+
+There are two stories to play: "New Year's Eve" (a postcard of 1961 and a walk before midnight, about 40 minutes) and "Nils Without Geese" (a Swedish blogger, three days, seven wonders and a train that waits for no one, about an hour).
 
 **Play:** https://rainy-snow-lab.github.io/nsk/
 

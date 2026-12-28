@@ -147,7 +147,7 @@ export const SAY = {
   fans: [
     ['F', 'Ой, это же вы! Летающий швед!', 'Oh, it is you! The Flying Swede!', { s: 'two', g: 'cheer' }],
     ['D', 'А можно селфи? Только на улице, в трамвае темно!', 'Can we have a selfie? Out here, it is too dark in the tram!', { s: 'a', g: 'clap' }],
-    { f: 'selfie' }, { w: 2.6, s: 'selfie', g: 'cheer', G: 'cheer' },
+    { f: 'selfie' }, { w: 2.8, s: 'selfie', g: 'selfie', G: 'wave' },
     ['N', 'Какие приятные люди. И так легко на душе. И на плечах…', 'What nice people. I feel so light. My heart, my shoulders…', { s: 'm' }],
     { f: 'gone' }, { w: 1.5, s: 'm' },
     ['N', 'Рюкзак! Рюкзак уехал! Там паспорт, билет и все съёмки!', 'The backpack! It is on the tram! My passport, my ticket, all my footage!', { s: 'm' }],
