@@ -146,12 +146,12 @@ export function createStory(W) {
   const onward = () => { if (cur && !ask && !cur.u && ctl > 0.25) { step1(); return true; } return false; };
   sub.addEventListener('click', onward);
   // the whole scene at once: what has to be done in it is done, the first answer is taken
-  C.onSkip = () => { if (!C.on || fin === 1) return; const L = Q; ask = null; cur = null; Q = []; while (L.length) { const q = L.shift(); if (q.q) L.unshift(...q.o[0][1]); else if (q.f && !q.u) { Q = []; run(q.f); if (cur || Q.length) { Q.push(...L); return; } } } if (!cur) hush(); };
+  C.onSkip = () => { if (C.own) { W.skipOther(); return; } if (!C.on || fin === 1) return; const L = Q; ask = null; cur = null; Q = []; while (L.length) { const q = L.shift(); if (q.q) L.unshift(...q.o[0][1]); else if (q.f && !q.u) { Q = []; run(q.f); if (cur || Q.length) { Q.push(...L); return; } } } if (!cur) hush(); };
   addEventListener('keydown', e => { if (open || W.photoOn()) return; if (ask && !e.repeat && /^(Digit|Numpad)[123]$/.test(e.code)) { e.stopImmediatePropagation(); e.preventDefault(); pick(+e.code.slice(-1) - 1); return; }
-    if (C.on) { if (/^(Space|Enter|KeyE)$/.test(e.code)) { e.preventDefault(); if (!e.repeat) onward(); } else if (e.code === 'KeyX' && !e.repeat && C.onSkip && !document.body.classList.contains('noskip')) { e.preventDefault(); C.onSkip(); }   // the mouse is captured by the game, so the button needs a key
+    if (C.on && !C.own) { if (/^(Space|Enter|KeyE)$/.test(e.code)) { e.preventDefault(); if (!e.repeat) onward(); } else if (e.code === 'KeyX' && !e.repeat && C.onSkip && !document.body.classList.contains('noskip')) { e.preventDefault(); C.onSkip(); }   // the mouse is captured by the game, so the button needs a key
       if (!/^(Escape|KeyP|Pause|F\d+|KeyM)$/.test(e.code)) e.stopImmediatePropagation(); return; }
     if (on && !e.repeat && e.code === 'KeyH' && far()) { e.stopImmediatePropagation(); taxi(); } }, true);
-  addEventListener('mousedown', e => { if (e.button || !(e.target instanceof HTMLCanvasElement) || open) return; if (FIGHT.on) FIGHT.throw(); else if (C.on) onward(); }, true);
+  addEventListener('mousedown', e => { if (e.button || !(e.target instanceof HTMLCanvasElement) || open) return; if (FIGHT.on) FIGHT.throw(); else if (C.on && !C.own) onward(); }, true);
   // ---------------------------------------------------------------- scenes: the two stand face to face, the camera goes round them
   let hero = null; const sPose = (p, dt, me) => { const o = C.kind, line = cur && !cur.q && !cur.u && !cur.w ? cur : null, x = line && line[2] || cur && cur.w && cur || {}, mine = line && (line[0] === (me ? 'M' : 'A')), g = mine ? x.g : x.G && !me ? x.G : cur && cur.w && x.g || p.gg || ''; let a = p.yaw0; let ox = 0, oz = 0; if (o === 'see' && C.look) { const mx = (hero.x + friend.x) / 2, mz = (hero.z + friend.z) / 2; a = Math.atan2(C.look.x - mx, C.look.z - mz); const k = me ? 0.42 : -0.42; ox = mx - Math.cos(a) * k - p.x; oz = mz + Math.sin(a) * k - p.z; a += me ? 0.12 : -0.12; } if (C.t < 0.12) p.yaw = a; else turn(p, a, dt, 4); if (p.gk !== g) { p.gk = g; p.gt = 0; } else p.gt += dt; if (g === 'wave' && p.gt > 2.4) p.gk = '-';
     W.pose(p.m, true, 0, false); const it = g === 'phone' ? phoneBox(p) : g === 'card' ? cardBox(p) : g === 'ball' ? snowBox(p) : null; for (const k of ['iPh', 'iCd', 'iSn']) if (p[k]) p[k].visible = p[k] === it; const q = g && g !== '-' && p.gk !== '-' ? g : ''; const fl = p === hero ? p.fl : flowers(p) ? bunch(p, p.g) : null; if (p.fl && !fl) drop(p); body(p, p.m, { g: q, gt: p.gt, nod: mine ? 1 : 0, t, fl, it });
@@ -286,6 +286,8 @@ export function createStory(W) {
   function up(i) { hi = false; W.setTree({ k: S.tk, s: i, n: 1 }); W.glass(); S.sub = 1; save(); }
   return { S, LINES, SAY, SIGHTS, ST, BARK, C, FIGHT, SN, play, call,
     get near() { return beside() ? { b: 'Аня', txt: 'поговорить с Аней' } : null; }, talk() { if (!beside()) return false; say([{ q: 'Аня гуляет с вами', o: [['Погуляем ещё', []], ['Попрощаться', [{ f: () => part() }]]] }]); return true; }, get score() { return M$.on; }, get when() { return fin === 2 ? '1 января, 00:00' : on ? '31 декабря, ' + (fin ? '23:59' : ST[S.i].h) : ''; }, get on() { return on; }, get fin() { return fin; }, get step() { return on ? S.i : -1; }, get open() { return open; }, get line() { return cur; }, get ask() { return ask; }, get friend() { return friend; }, get cine() { return C.on; }, get fest() { return fest; }, get pics() { return PICS; }, pick, begin, stop, next, jump, taxi, show, phone, part, hush, midnight,
+    // the other story begins: Anya's evening is put off, she herself goes home
+    dismiss() { if (on) stop(); if (S.pal) { S.pal = 0; S.pt = 0; save(); } hush(); W.passenger(null); if (friend) friend = gone(friend); },
     // the camera of a scene takes the place of the player's walk
     hold: dt => C.hold(dt),
     // pressed E beside the seller, the stall, the wall, or a snowball
