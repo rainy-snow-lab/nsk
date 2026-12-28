@@ -4,7 +4,7 @@ A 3D walking game set in Novosibirsk in winter. It covers the centre and north o
 
 Houses, roads and stops are built from map data, and the relief comes from a satellite elevation model. You can walk, ski, drive a car, and ride buses, trolleybuses, trams and the metro. The game speaks Russian and English; the switch is on the start screen.
 
-There are two stories to play: "New Year's Eve" (a postcard of 1961 and a walk before midnight, about 40 minutes) and "Nils Without Geese" (a Swedish blogger, three days, seven wonders and a train that waits for no one, about an hour).
+There are two stories to play: "New Year's Eve" (a postcard of 1961 and a walk before midnight, about 40 minutes) and "A Two-Day Stop" (two identical backpacks are swapped on a train, and a Swedish traveller has two days to find the one with his passport, about an hour).
 
 **Play:** https://rainy-snow-lab.github.io/nsk/
 

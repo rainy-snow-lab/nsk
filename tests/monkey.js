@@ -1,4 +1,4 @@
-// Random play: node tests/monkey.js [url] [seed] [seconds] [touch 0/1] [step of the story of Nils, 0-11]. Needs Playwright and a web server in the root of the project.
+// Random play: node tests/monkey.js [url] [seed] [seconds] [touch 0/1] [step of the story of Nils, 0-10]. Needs Playwright and a web server in the root of the project.
 const { chromium } = require('playwright'); const [, , U = 'http://localhost:8000/', SEED = 1, SEC = 40, T = 0, ST = ''] = process.argv;
 (async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), c = await b.newContext({ viewport: { width: 400, height: 225 }, hasTouch: !!+T, isMobile: !!+T }), p = await c.newPage(), E = new Map(); let acts = [];
   const err = m => { const k = m.slice(0, 160); if (!E.has(k)) E.set(k, m.slice(0, 500) + '\n   after: ' + acts.slice(-6).join(' | ')); };
