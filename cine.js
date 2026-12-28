@@ -6,12 +6,14 @@ const el = (q, c, x) => { const e = document.createElement(q); if (c) e.classNam
 // ------------------------------------------------------------------ gestures: a walker's pose is bent by the arms and the head
 // Model axes: x = its left, y up, z forward. 7-9 the left arm, 15-17 the right one. T(t) gives the places of the hands; w = how much of the gesture is there (0..1)
 const G2 = {
-  wave: t => ({ L: [0.46 + 0.13 * Math.sin(t * 9), 1.86, 0.12], lh: [1, -0.4, 0], lf: [0.25 * Math.sin(t * 9), 1, 0.05], ln: [0, 0, 1] }),
+  // the elbow stays low and bent, the hand is at the shoulder: a straight raised arm must never be seen in this game
+  wave: t => ({ L: [0.35 + 0.05 * Math.sin(t * 8.5), 1.47, 0.24], lh: [0.35, -1, -0.15], lf: [0.32 * Math.sin(t * 8.5), 1, 0.08], ln: [0, 0.05, 1] }),
   cold: t => { const k = 0.012 * Math.sin(t * 13); return { L: [0.05, 1.33 + k, 0.23], R: [-0.05, 1.33 - k, 0.23], lh: [0.8, -0.8, 0], rh: [-0.8, -0.8, 0], lf: [-0.25, 1, 0.1], rf: [0.25, 1, 0.1], ln: [-1, 0, 0], rn: [1, 0, 0], hd: 0.22 }; },
-  point: t => ({ L: [0.32, 1.5 + 0.02 * Math.sin(t * 2), 0.62], lh: [0.7, -0.7, 0], lf: [0.2, 0.15, 1], ln: [0, -1, 0] }),
-  phone: t => ({ R: [-0.2, 1.52 + 0.01 * Math.sin(t * 1.7), 0.44], rh: [-0.7, -0.8, 0], rf: [0.1, 1, 0.1], rn: [0, 0, -1] }),
+  // an open hand, palm up, at the height of the waist
+  point: t => ({ L: [0.34, 1.12 + 0.015 * Math.sin(t * 2), 0.36], lh: [0.35, -1, -0.35], lf: [0.45, 0.25, 1], ln: [0, 1, -0.2] }),
+  phone: t => ({ R: [-0.12, 1.33 + 0.01 * Math.sin(t * 1.7), 0.33], rh: [-0.4, -1, -0.2], rf: [0.1, 1, 0.25], rn: [0, 0.2, -1] }),
   clap: t => { const k = 0.035 + 0.13 * Math.abs(Math.sin(t * 9)); return { L: [k, 1.3, 0.34], R: [-k, 1.3, 0.34], lh: [0.8, -0.8, 0], rh: [-0.8, -0.8, 0], lf: [0, 0.8, 0.6], rf: [0, 0.8, 0.6], ln: [-1, 0, 0], rn: [1, 0, 0] }; },
-  cheer: t => { const k = 0.07 * Math.sin(t * 8); return { L: [0.36, 1.92 + k, 0.1], R: [-0.36, 1.92 - k, 0.1], lh: [1, 0, -0.2], rh: [-1, 0, -0.2], lf: [0.1, 1, 0], rf: [-0.1, 1, 0], ln: [0, 0, 1], rn: [0, 0, 1], hop: 0.05 * Math.abs(Math.sin(t * 8)) }; },
+  cheer: t => { const k = 0.035 * Math.sin(t * 8); return { L: [0.27, 1.46 + k, 0.25], R: [-0.27, 1.46 - k, 0.25], lh: [0.5, -1, -0.1], rh: [-0.5, -1, -0.1], lf: [0, 1, 0.15], rf: [0, 1, 0.15], ln: [-1, 0, 0.2], rn: [1, 0, 0.2], hop: 0.03 * Math.abs(Math.sin(t * 8)) }; },
   hug: () => ({ L: [0.17, 1.36, 0.43], R: [-0.19, 1.24, 0.43], lh: [1, -0.2, 0], rh: [-1, -0.2, 0], lf: [-0.75, 0.1, 0.5], rf: [0.75, 0.1, 0.5], ln: [0, 0, -1], rn: [0, 0, -1], hd: 0.1 }),
   spark: t => ({ R: [-0.3 + 0.07 * Math.sin(t * 2.3), 1.5 + 0.05 * Math.sin(t * 3.1), 0.42], rh: [-0.8, -0.6, 0], rf: [0, 0.75, 0.6], rn: [0.8, 0, -0.3] }),
   card: () => ({ L: [0.1, 1.2, 0.34], R: [-0.1, 1.2, 0.34], lh: [0.8, -0.8, -0.1], rh: [-0.8, -0.8, -0.1], lf: [-0.4, 0.7, 0.5], rf: [0.4, 0.7, 0.5], ln: [0, 0.4, -1], rn: [0, 0.4, -1], hd: 0.34 }),
