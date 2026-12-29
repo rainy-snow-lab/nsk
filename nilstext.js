@@ -5,21 +5,22 @@
 // Nils speaks no Russian: everything that is said to him is said in English, by most people in simple English. { r: 1 }: people speak Russian among themselves. The voices follow this in both versions of the game; the Russian text of an English line is its subtitle.
 // Rules for the lines: people say what they need to say; one joke a scene at most, and it comes from the situation; nobody explains the moral.
 export const WHO = {
-  N: ['Нильс', 'Nils'], G: ['Галина Петровна', 'Galina Petrovna'], T: ['Антонина Павловна', 'Antonina Pavlovna'], K: ['Костя', 'Kostya'], U: ['Билетёр', 'Usher'], X: ['Олег', 'Oleg'], Z: ['Смотритель', 'Zookeeper'], B: ['Виктор Степанович', 'Viktor Stepanovich'],
+  N: ['Нильс', 'Nils'], G: ['Галина, проводница', 'Galina, train conductor'], T: ['Антонина Павловна', 'Antonina Pavlovna'], K: ['Костя', 'Kostya'], U: ['Билетёр', 'Usher'], X: ['Олег', 'Oleg'], Z: ['Смотритель', 'Zookeeper'], B: ['Виктор Степанович', 'Viktor Stepanovich'],
   I: ['Лидия Сергеевна', 'Lidiya Sergeyevna'], J: ['Борис', 'Boris'], Y: ['Прохожая', 'Passer-by'], P: ['Прохожий', 'Passer-by'], O: ['Сосед', 'Neighbour'], C: ['Проводница', 'Conductor'], V: ['Объявление', 'Announcement'],
 };
 export const SAY = {
   // ------------------------------------------------------------ 12 January
   train: [['V', 'Скорый поезд Москва — Владивосток прибыл на первый путь. Стоянка один час.', 'The express train from Moscow to Vladivostok has arrived at platform one. It stops for one hour.', { r: 1 }]],
   galina: [
-    ['N', 'Галина Петровна, подождите! Это не мой рюкзак.', 'Galina Petrovna, wait! This is not my backpack.', { s: 'two' }],
-    ['G', 'Как не ваш? Синий, с жёлтым ковриком.', 'Not yours? Blue, with a yellow mat. It is yours.', { s: 'a' }],
+    ['N', 'Галина, подождите! Это не мой рюкзак.', 'Galina, wait! This is not my backpack.', { s: 'two' }],
+    ['G', 'Как не ваш? Синий. Коврик жёлтый. Ваш!', 'How not your? Blue. Mat is yellow. Your!', { s: 'a' }],
     ['N', 'Мой точно такой же. Но внутри чужие вещи.', 'Mine looks exactly the same. But the things inside are not mine.', { s: 'm' }],
-    ['G', 'Значит, перепутали. С вами в купе ехал Беляев Виктор Степанович. Вышел первым, минут десять назад.', 'Then it is a mistake. In your compartment there was Viktor Stepanovich Belyaev. He went out first, ten minutes ago.', { s: 'a' }],
+    ['G', 'Значит, ошибка. С вами в купе ехал мужчина. Беляев, Виктор Степанович. Вышел первым, десять минут назад.', 'Then is mistake. In kupe with you was man. Belyaev, Viktor Stepanovich. He go first. Ten minutes ago.', { s: 'a' }],
     ['N', 'У меня там паспорт. И билет до Владивостока.', 'My passport is in there. And my ticket to Vladivostok.', { s: 'm' }],
-    ['G', 'Ваш поезд послезавтра, в восемнадцать двадцать, с этой же платформы. Без паспорта нельзя, мне жаль.', 'Your train is the day after tomorrow, eighteen twenty, this platform. No passport, no train. I am sorry.', { s: 'a' }],
+    ['G', 'Господи, как же это по-английски…', 'Oh my, how do you say it in English…', { s: 'a', r: 1 }],
+    ['G', 'Ваш поезд послезавтра. Восемнадцать двадцать, та же платформа. Без паспорта не поедете. Мне жаль.', 'Your train is after tomorrow. Eighteen twenty, same platform. Without passport you not go. I am sorry.', { s: 'a' }],
     ['N', 'А телефон его у вас есть? Или адрес?', 'Do you have his phone number? Or an address?', { s: 'm' }],
-    ['G', 'Нет, нам их не дают. Посмотрите, что у него в рюкзаке. Может, поймёте, где искать.', 'No, they do not give it to us. Look in his backpack. Maybe it will help you to find him.', { s: 'a', g: 'point' }],
+    ['G', 'Нет, нам не дают. Посмотрите в рюкзаке. Может, поймёте, где искать.', 'No, they not give us. You look in backpack. Maybe you understand where to find.', { s: 'a', g: 'point' }],
   ],
   film0: [
     ['N', 'Здравствуйте, это «Следующая станция». Меня зовут Нильс Экберг, я еду поездами из Мальмё во Владивосток.', 'Hello, this is Next Stop. My name is Nils Ekberg, and I am travelling by train from Malmö to Vladivostok.'],
@@ -196,7 +197,7 @@ export const SAY = {
   plat: [
     { f: 'late' },
     ['N', 'Вот паспорт. И билет.', 'Here is my passport. And my ticket.', { s: 'm' }],
-    ['C', 'Экберг… Это про вас Галина Петровна звонила? Нашли, значит. Место двадцать три.', 'Ekberg… Galina Petrovna called about you? So, you found it. Seat twenty-three.', { s: 'a', who: 'C' }],
+    ['C', 'Экберг… Это про вас звонила Галина, с московского поезда? Нашли, значит. Место двадцать три.', 'Ekberg… Galina from the Moscow train called about you? So, you found it. Seat twenty-three.', { s: 'a', who: 'C' }],
     ['T', 'Нильс! Это вам в дорогу: пирожки и носки.', 'Nils! This is for the road. Pies and socks.', { s: 'a', who: 'T', g: 'point' }],
     ['N', 'Антонина Павловна, а тулуп?', 'Antonina Pavlovna, and the sheepskin?', { s: 'm' }],
     ['T', 'Вернёте, когда снова приедете.', 'You will give it back when you come again.', { s: 'a', who: 'T' }],
