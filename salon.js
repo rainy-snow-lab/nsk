@@ -48,17 +48,18 @@ export function createSalon(W) {
     Object.assign(s.uniforms, { uPal, uDet, uLamp, uSky, uTex, uDec, uSeat: { value: lin(seat) }, uAcc: { value: lin(acc) }, uBox: { value: new THREE.Vector4(I.hw, I.cy, I.wy[0], I.wy[1]) }, uLx: { value: new THREE.Vector4(I.lx[0], I.lx[1], I.z0, I.z1) } });
     s.vertexShader = VAR + 'attribute vec2 light; attribute float mid; attribute vec3 nrm; attribute vec2 suv;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSP = position; vSN = nrm; vSL = light * light * 2.0; vSU = suv; vSM = mid; { mat3 q = mat3(modelMatrix); vSC = (cameraPosition - modelMatrix[3].xyz) * q; }');
     s.fragmentShader = VAR + `precision highp sampler2DArray; uniform vec4 uPal[24]; uniform vec3 uDet[24]; uniform vec3 uLamp, uSky, uSeat, uAcc; uniform vec4 uBox, uLx; uniform sampler2DArray uTex; uniform sampler2D uDec;\n` + s.fragmentShader.replace('#include <map_fragment>', `{
+      vec2 sl = max(vSL, 0.0);   // at the edge of a triangle the light may come out below nothing, and its root is not a number: a white flash
       int id = int(vSM + 0.5); vec4 pal = uPal[id]; vec3 det = uDet[id]; vec3 V = normalize(vSC - vSP), N = normalize(vSN); if (dot(N, V) < 0.0) N = -N; float dist = length(vSC - vSP);
       vec3 alb = pal.rgb; float rough = pal.a; vec4 tx = texture(uTex, vec3(vSU * det.y, det.x));
       if (id == 8) alb = mix(uSeat, uAcc, tx.g); else if (id == 9) alb = uSeat * 0.45 + 0.03; else if (id == 12) alb = texture2D(uDec, vSU).rgb;
       alb *= mix(1.0, tx.r * 2.0, det.z);
-      { float h = tx.a * 0.0011 * det.z * (1.0 - smoothstep(1.2, 5.0, dist)) * (id == 4 ? 1.3 : id == 8 ? 0.7 : 0.22); vec3 dx = dFdx(vSP), dy = dFdy(vSP); float hx = dFdx(h), hy = dFdy(h); vec3 r1 = cross(dy, N), r2 = cross(N, dx); float d = dot(dx, r1); N = normalize(abs(d) * N - sign(d) * (hx * r1 + hy * r2) * 0.8); }
+      { float h = tx.a * 0.0011 * det.z * (1.0 - smoothstep(1.2, 5.0, dist)) * (id == 4 ? 1.3 : id == 8 ? 0.7 : 0.22); vec3 dx = dFdx(vSP), dy = dFdy(vSP); float hx = dFdx(h), hy = dFdy(h); vec3 r1 = cross(dy, N), r2 = cross(N, dx); float d = dot(dx, r1); vec3 nb = abs(d) * N - sign(d) * (hx * r1 + hy * r2) * 0.8; if (dot(nb, nb) > 1e-20) N = normalize(nb); }
       float wet = 0.0; if (id == 4) { float a = texture(uTex, vec3(vSU * 0.37, 1.0)).b, b = texture(uTex, vec3(vSU * 0.13 + 0.3, 1.0)).b; wet = smoothstep(0.42, 0.62, a * 0.6 + b * 0.5 + 0.12 * smoothstep(0.2, -0.9, vSP.x)); alb = mix(alb, alb * vec3(0.62, 0.58, 0.54), wet); rough = mix(rough, 0.16, wet * 0.8); }
-      vec3 E = uLamp * vSL.x + uSky * vSL.y; if (id == 3) { diffuseColor.rgb = uLamp * 1.9; } else {
+      vec3 E = uLamp * sl.x + uSky * sl.y; if (id == 3) { diffuseColor.rgb = uLamp * 1.9; } else {
       bool metal = id == 6 || id == 22; vec3 col = metal ? alb * E * 0.45 : alb * E; float nv = clamp(dot(N, V), 0.0, 1.0); vec3 R = reflect(-V, N), F0 = metal ? alb * 0.8 : vec3(0.045), F = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
-      vec3 S = E * 0.32; if (R.y > 0.03) { float t = (uBox.y - vSP.y) / R.y; vec3 q = vSP + R * t; float d = min(abs(q.x - uLx.x), abs(q.x - uLx.y)), w = 0.085, s = rough * rough * t * 1.1 + 0.012; S += uLamp * 3.2 * (1.0 - smoothstep(w - s * 0.5, w + s, d)) * min(1.0, w / (w * 0.6 + s)) * step(uLx.z, q.z) * step(q.z, uLx.w); }
-      { float t = (uBox.x - vSP.x * sign(R.x)) / max(1e-3, abs(R.x)); float y = vSP.y + R.y * t, s = rough * 0.6 + 0.02; S += uSky * 1.3 * smoothstep(uBox.z - s, uBox.z + s, y) * (1.0 - smoothstep(uBox.w - s, uBox.w + s, y)) * step(t, 6.0); }
-      float oc = min(1.0, sqrt(vSL.x + vSL.y) * 1.3); col += S * F * oc * (1.0 - rough * 0.55); diffuseColor.rgb = col; } }`); };
+      vec3 S = E * 0.32; if (R.y > 0.03) { float t = max(0.0, uBox.y - vSP.y) / R.y; vec3 q = vSP + R * t; float d = min(abs(q.x - uLx.x), abs(q.x - uLx.y)), w = 0.085, s = rough * rough * t * 1.1 + 0.012; S += uLamp * 3.2 * (1.0 - smoothstep(w - s * 0.5, w + s, d)) * min(1.0, w / (w * 0.6 + s)) * step(uLx.z, q.z) * step(q.z, uLx.w); }
+      { float t = max(0.0, uBox.x - vSP.x * sign(R.x)) / max(1e-3, abs(R.x)); float y = vSP.y + R.y * t, s = rough * 0.6 + 0.02; S += uSky * 1.3 * smoothstep(uBox.z - s, uBox.z + s, y) * (1.0 - smoothstep(uBox.w - s, uBox.w + s, y)) * step(t, 6.0); }
+      float oc = min(1.0, sqrt(sl.x + sl.y) * 1.3); col += S * F * oc * (1.0 - rough * 0.55); diffuseColor.rgb = col; } }`); };
     m.customProgramCacheKey = () => 'salon'; return m; }
   // ---- models
   const unb = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }, DB = {}, FILE = { bus: 'bus', trolleybus: 'bus', tram: 'tram', minibus: 'minibus', train: 'train', subway: 'metro' };
