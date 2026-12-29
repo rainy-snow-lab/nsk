@@ -123,3 +123,26 @@ export function createVoice({ getAC, getAud, isMuted }) {
     probe() { const n = getAC().createAnalyser(); getAud().masterNode.connect(n); return n; },
     stop() { for (const s of live) try { s.stop(); } catch (e) {} ann = []; } };
 }
+
+// ------------------------------------------------------------------ the music of the two stories: thirteen pieces written for the game and played by an orchestra of samples (licenses.txt).
+// music/n.mp3 belongs to the traveller, music/y.mp3 to the New Year evening; each is fetched when its story begins. [first byte, bytes, from, to]: the piece runs to "to" and goes on from "from"; without them it ends.
+const TUNES = {"n":{"road":[0,648072,12.0,69.6],"search":[648072,528552,6.429,57.857],"blue":[1176624,552132,8.333,61.667],"home":[1728756,627444,9.375,69.375],"chase":[2356200,531900,7.595,56.203],"galop":[2888100,406260,4.8,43.2],"bridge":[3294360,780588,8.108,85.946],"train":[4074948,451224,8.333,48.333],"final":[4526172,731016]},"y":{"card":[0,379980,5.357,39.643],"snow":[379980,587268,8.654,64.038],"tender":[967248,712008,5.625,77.625],"galop":[1679256,406260,4.8,43.2],"midnight":[2085516,364284,5.357,39.643]}};
+export function createMusic({ getAC, getAud, isMuted, dull, talking, small }) {
+  const pack = {}, buf = new Map(), state = {}; let own = 'n', cur = null, scene = null, bed = null, old = null, vol = 1, heat = 1, rate = 1, hush = 1, ended = '', wait = 0;
+  try { const v = localStorage.getItem('zael-score'); if (v !== null && +v >= 0 && +v <= 1) vol = +v; } catch (e) {}
+  const LEN = 115, at = n => TUNES[own][n] || TUNES.n[n] || TUNES.y[n], from = n => TUNES[own][n] ? own : TUNES.n[n] ? 'n' : 'y';
+  function load(k) { if (state[k]) return; state[k] = 1; fetch('./music/' + k + '.mp3').then(r => { if (!r.ok) throw new Error(k); return r.arrayBuffer(); }).then(b => { pack[k] = b; }).catch(() => { setTimeout(() => { state[k] = 0; }, 20000); }); }
+  function get(n) { const k = from(n), e = at(n); if (!pack[k]) { load(k); return null; } let p = buf.get(n); if (p) { buf.delete(n); buf.set(n, p); return p; } p = { b: null }; buf.set(n, p); getAC().decodeAudioData(pack[k].slice(e[0], e[0] + e[1])).then(b => { p.b = b; }).catch(() => { buf.delete(n); }); while (buf.size > (small ? 2 : 3)) buf.delete(buf.keys().next().value); return p; }
+  function drop(c, s) { const A = getAC(); if (!c || !A) return; c.g.gain.cancelScheduledValues(A.currentTime); c.g.gain.setTargetAtTime(0, A.currentTime, s / 3); try { c.s.stop(A.currentTime + s * 1.6); } catch (e) {} old = c; }
+  function start(n, b, fade) { const A = getAC(), e = at(n), s = A.createBufferSource(), g = A.createGain(), f = A.createBiquadFilter(); s.buffer = b; if (e.length > 2) { s.loop = true; s.loopStart = e[2]; s.loopEnd = e[3]; } f.type = 'lowpass'; f.frequency.value = 19000; f.Q.value = 0.3; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(getAud().masterNode); s.start(A.currentTime + 0.02); const c = { n, s, g, f, t: 0, fade }; s.onended = () => { g.disconnect(); if (cur === c) { cur = null; ended = n; } }; return c; }
+  const api = { load(k) { own = k; load(k); },
+    // a scene asks for a piece and gives it back; between the scenes the bed plays: softer, and only for the first two minutes of a part, so that nobody gets tired of it
+    play(n) { if (scene === n) return; scene = n; ended = ''; if (cur && cur.n === n) cur.t = 0; }, stop() { scene = null; }, bed(n, v = 0.36, key = n, o = 0) { if (bed && bed.key === key && bed.n === n) { bed.v = v; return; } bed = n ? { n, v, key, t: 0, stay: o } : null; ended = ''; },
+    heat(x) { heat = x; }, rate(x) { rate = x; }, get on() { return !!cur; }, get name() { return cur ? cur.n : ''; }, get want() { return scene || (bed && (bed.stay || bed.t < LEN) ? bed.n : ''); }, get vol() { return vol; }, set vol(v) { vol = v; try { localStorage.setItem('zael-score', v); } catch (e) {} }, get ready() { return !!pack[own]; }, get size() { return buf.size; },
+    silence() { scene = bed = null; heat = rate = 1; ended = ''; },
+    update(dt) { const A = getAC(); if (!A || !getAud() || A.state !== 'running') return; if (bed && !scene) bed.t += dt; const n = vol > 0 && api.want !== ended ? api.want : '';
+      if (cur && cur.n !== n) { drop(cur, scene || !n ? 1.8 : 2.6); cur = null; wait = n ? 0.5 : 0; } if (!n) { if (!scene && !bed && buf.size && !cur) buf.clear(); return; } if ((wait -= dt) > 0) return;
+      if (!cur) { const p = get(n); if (!p || !p.b) return; cur = start(n, p.b, scene ? 0.5 : 1.4); } cur.t += dt; const t = A.currentTime, base = scene ? 0.8 : bed.v; hush += ((talking() ? 0.55 : 1) - hush) * Math.min(1, dt * 3);
+      const v = isMuted() || dull() ? 0 : base * vol * hush * (0.5 + 0.5 * heat); cur.g.gain.setTargetAtTime(v, t, cur.t < cur.fade * 2 ? cur.fade / 2 : 0.25); cur.f.frequency.setTargetAtTime(700 * Math.pow(27, heat), t, 0.4); cur.s.playbackRate.setTargetAtTime(rate, t, 0.6); } };
+  return api;
+}

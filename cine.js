@@ -1,4 +1,4 @@
-// The staging of the New Year evening (story.js): scenes with a camera of their own, gestures of the people, chapter titles, a quiet tune under the talk, the old postcard and the pictures of the evening.
+// The staging of the New Year evening (story.js): scenes with a camera of their own, gestures of the people, chapter titles, the old postcard and the pictures of the evening.
 import { Rig, mkSkel } from './pose.js';
 const hyp = Math.hypot, PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
 const el = (q, c, x) => { const e = document.createElement(q); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -91,13 +91,6 @@ body.cine #hud,body.cine #map,body.cine #hint,body.cine #keys,body.cine #board,b
     late() { if (!on || !cut || !sh) return; cut = false; S[sh.k](sh.o); },
     title(a, b, s = 5) { t1.textContent = a; t2.textContent = b; tt.classList.add('on'); document.body.classList.add('titled'); clearTimeout(tm); tm = setTimeout(C.untitle, s * 1000); W.chord([392, 494, 587, 784], 0.045); }, untitle() { clearTimeout(tm); tt.classList.remove('on'); document.body.classList.remove('titled'); } };
   return C;
-}
-
-// ------------------------------------------------------------------ a tune under the scenes: slow broken chords of a celesta, made up for the game
-export function createScore(W) {
-  const CH = { warm: [[57, 64, 69, 72, 76], [53, 60, 69, 72, 77], [48, 60, 67, 72, 76], [55, 62, 67, 71, 74]], hope: [[48, 60, 64, 67, 72], [57, 60, 64, 69, 76], [53, 60, 65, 69, 77], [55, 62, 65, 71, 79]], joy: [[53, 65, 69, 72, 77], [48, 64, 67, 72, 79], [50, 65, 69, 74, 81], [46, 65, 70, 74, 82]] }, ORD = [0, 1, 2, 3, 4, 3, 2, 3], f = n => 440 * 2 ** ((n - 69) / 12);
-  let k = null, n = 0, at = 0; return { get on() { return !!k; }, play(x) { if (k === x) return; k = x; n = 0; at = 0; }, stop() { k = null; },
-    update(dt) { if (!k || (at -= dt) > 0) return; const st = k === 'joy' ? 0.24 : 0.36; at += st; if (at < -st) at = 0; const c = CH[k][(n >> 3) % 4], i = ORD[n % 8], v = (i ? 0.02 : 0.034) * (0.8 + Math.random() * 0.4); W.tone(f(c[i]), v, i ? 1.5 : 2.8, 0.02, 'triangle'); W.tone(f(c[i] + 12), v * 0.35, 0.9, 0.02); if (n % 16 === 12) W.tone(f(c[4] + 12), 0.016, 2.2, 0.2); n++; } };
 }
 
 // ------------------------------------------------------------------ the postcard of 1961: drawn by the program
