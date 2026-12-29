@@ -65,7 +65,7 @@ const LOT = { x: 1211, z: 2800, yaw: 0.5 }, GIFT = { x: 1003, z: 2846 }, MEET = 
 const WALL = { x: 1268.1, z: 3580.1, nx: 0.988, nz: -0.154 };
 // the three trees of the market: name, price, place in the lot, height, width, lean
 const FIRS = [['пышную сосну', 900, [-2.6, 1.5], 2.1, 1.25, 0], ['стройную ёлку', 900, [0, 2.2], 2.6, 0.86, 0], ['маленькую кривую ёлочку', 400, [2.6, 1.5], 1.45, 0.95, 0.16]], STY = ['Красное с золотом', 'Синее с серебром', 'Разноцветное, как у бабушки'];
-const T_FIR = 0, T_BUY = 1, T_TREE = 2, T_MEET = 3, T_TEA = 4, T_OPERA = 5, T_SNOW = 6, T_CLOCK = 7, T_FAIR = 8, T_WHEEL = 9, T_MID = 10, ANYA = { c: 11, t: [0.42, 0.03, 0.04], pt: { 1: [12, { r: 0.62, g: 0.60, b: 0.56 }] }, id: 11 };
+const T_FIR = 0, T_BUY = 1, T_TREE = 2, T_MEET = 3, T_TEA = 4, T_OPERA = 5, T_SNOW = 6, T_CLOCK = 7, T_FAIR = 8, T_WHEEL = 9, T_MID = 10, ANYA = { c: 11, t: [0.42, 0.03, 0.04], pt: { 1: [12, { r: 0.34, g: 0.03, b: 0.045 }] }, id: 11 };
 const CHAPTER = { 0: ['Глава первая', 'Перед праздником'], 3: ['Глава вторая', 'Аня'], 5: ['Глава третья', 'По следам открытки'], 8: ['Глава четвёртая', 'Там, где река'], 10: ['Глава пятая', 'Под ёлкой'] };
 export function createStory(W) {
   const { THREE, scene, player, camera } = W, KEY = 'zael-story', PKEY = 'zael-story-pics', S = { v: 4, i: 0, sub: 0, on: false, done: 0, best: 0, pal: 0, fl: 0, seen: '', tk: 1, me: 0, she: 0, sm: 0, pt: 0, wl: 0, ws: 0 }; let PICS = [];
