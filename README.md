@@ -4,6 +4,8 @@ A 3D walking game set in Novosibirsk in winter. It covers the centre and north o
 
 Houses, roads and stops are built from map data, and the relief comes from a satellite elevation model. You can walk, ski, drive a car, and ride buses, trolleybuses, trams and the metro. The game speaks Russian and English; the switch is on the start screen.
 
+The hour follows the clock of the real Novosibirsk, stays where you set it, or runs by itself, a day in a quarter of an hour. After dark every street lamp, shop window, headlight and garland lights the snow and the walls around it, and in hard frost pillars of light stand over the lamps.
+
 There are two stories to play: "New Year's Eve" (a postcard of 1961 and a walk before midnight, about 40 minutes) and "A Two-Day Stop" (two identical backpacks are swapped on a train, and a Swedish traveller has two days to find the one with his passport, about 40 minutes). Each story has its own music, written for the game. Between them the city has small incidents of its own: a car stuck in the snow, a lost dog, a game of chess on a bench.
 
 **Play:** https://rainy-snow-lab.github.io/nsk/
