@@ -25,11 +25,16 @@ export function roomsOf(b, title, places) { let k = -1; if (title) for (const [r
   if (k < 0 && b.lmk && places) for (const p of places) for (const [r, v] of WHAT) if (k < 0 && r.test(p.n)) k = v;   // a landmark without a name of its own takes it from the places in it
   if (k === 3 && b.h > 22) k = 0;   // a museum on the ground floor of a tower block
   return k >= 0 ? k : b.t === 5 || b.t === 6 ? 5 : b.t === 4 || b.t === 2 ? 9 : 0; }
-export function createRooms({ THREE, small }) {
+export function createRooms({ THREE, small, time }) {
   const tx = (n, srgb) => { const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; else { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; }
     const go = k => fetch('./rooms/' + n, { priority: 'low' }).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(small ? { resizeWidth: 1024, resizeHeight: 1536, resizeQuality: 'medium' } : {}) })).then(i => { t.image = i; t.needsUpdate = true; }).catch(e => { if (k) setTimeout(() => go(k - 1), 3000); else console.warn('rooms', n, e); }); go(2); return slim(t); };
-  const U = { tRd: { value: tx('day.webp', true) }, tRn: { value: tx('lamp.webp', true) }, tRz: { value: tx('depth.webp', false) } };
+  const U = { tRd: { value: tx('day.webp', true) }, tRn: { value: tx('lamp.webp', true) }, tRz: { value: tx('depth.webp', false) }, uRt: time, uWn: { value: 0.46 }, uGa: { value: 0 } };   // uWn: how many windows are lit at this hour, uGa: 1 when garlands hang in them
   // kind: 0 flat, 1 shop, 2 office, 3 staircase, 4 class room, 11... public buildings (KIND below); uv: position in cells / 8, uvd: the same without jumps (for the size of the pane in metres); whole: the cell is the whole front of the room
+  const WNLO = `      float rh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      // no two windows shine alike: warm bulbs, white tubes, a lamp left on for the night, a television, violet lamps over seedlings
+      float wnTv(float s) { float t = uRt * 2.6 + s * 57.0, i = floor(t), f = smoothstep(0.0, 0.35, fract(t)); return 0.45 + 0.75 * mix(rh(vec2(i, s * 31.0)), rh(vec2(i + 1.0, s * 31.0)), f); }
+      vec3 wnLo(float col, float s) { return col > 2.5 && col < 3.5 ? (s > 0.5 ? vec3(0.42, 0.95, 4.4) * wnTv(s) : vec3(1.0)) : vec3(0.65 + 0.7 * s); }   // for the painted windows of houses.js, where the lamp is a part of the picture
+`;
   const GLSL = `
 #ifdef LOWQ
 #define RM_N 8
@@ -42,9 +47,8 @@ export function createRooms({ THREE, small }) {
 #define RM_A 60.0
 #define RM_Z 85.0
 #endif
-      uniform sampler2D tRd, tRn, tRz; float rmG = 0.0, rmO = 0.0; vec3 rmE = vec3(1.0), rmV = vec3(0.0);   // rmE: the room by lamplight, rmV: view ray in panes per metre of depth
-      float rh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-      float rmP(float k, float h) {   // which rooms a public building has: theatre, music school, museum, hospital, school, university, church, station, office, library
+      uniform float uRt, uWn, uGa; uniform sampler2D tRd, tRn, tRz; float rmG = 0.0, rmO = 0.0; vec3 rmE = vec3(1.0), rmV = vec3(0.0);   // rmE: the room by lamplight, rmV: view ray in panes per metre of depth
+${WNLO}      float rmP(float k, float h) {   // which rooms a public building has: theatre, music school, museum, hospital, school, university, church, station, office, library
         if (k < 1.5) return h < 0.58 ? 16.0 : h < 0.74 ? 17.0 : 11.0; if (k < 2.5) return h < 0.58 ? 17.0 : h < 0.76 ? 16.0 : 20.0; if (k < 3.5) return h < 0.82 ? 18.0 : 16.0; if (k < 4.5) return h < 0.66 ? 19.0 : h < 0.84 ? 10.0 : 11.0; if (k < 5.5) return h < 0.76 ? 15.0 : h < 0.88 ? 21.0 : 10.0;
         if (k < 6.5) return h < 0.42 ? 20.0 : h < 0.66 ? 15.0 : h < 0.80 ? 21.0 : 10.0; if (k < 7.5) return 22.0; if (k < 8.5) return h < 0.62 ? 23.0 : h < 0.82 ? 11.0 : 10.0; if (k < 9.5) return h < 0.52 ? 10.0 : h < 0.90 ? 11.0 : 20.0; return k > 10.5 ? 16.0 : h < 0.80 ? 21.0 : 10.0; }
       vec3 room(vec2 uv, vec2 uvd, vec3 n, float sd, float kind, float whole, vec3 vp) { vec3 rel = -(vec4(vp, 0.0) * viewMatrix).xyz, V = normalize(rel), T = normalize(vec3(n.z, 0.0, -n.x) + 1e-5); vec2 c = fract(uv * 8.0), dx = dFdx(uvd * 8.0), dy = dFdy(uvd * 8.0); float al = dot(rel, T);
@@ -65,8 +69,13 @@ export function createRooms({ THREE, small }) {
       // light of a lit window: the colour of the lamp stays, painted shades go; the rest is in the picture of the room
       vec3 rmLit(vec3 e, float k) { float m = max(e.r, max(e.g, e.b)); return mix(vec3(m), e, 0.4) / max(m, 0.04 * k + 1e-5) * k * step(0.03 * k, m); }
       // a curtain hangs a hand behind the pane: x across the window, y up, both 0..1; alpha is how much it hides
+      vec3 wnLit(float s) { float a = fract(s * 91.7 + 0.13), b = fract(s * 37.3 + 0.71); vec3 c = a < 0.55 ? vec3(1.0, 0.80, 0.53) : a < 0.71 ? vec3(1.0, 0.93, 0.79) : a < 0.81 ? vec3(0.80, 0.91, 1.05) : a < 0.90 ? vec3(0.50, 0.28, 0.12) : a < 0.975 ? vec3(0.26, 0.40, 0.92) * wnTv(s) : vec3(0.95, 0.26, 0.80); return c * (0.5 + 0.8 * b); }
+      // a garland in a window: bulbs on a sagging string along the top and down the sides; c: place in the pane 0..1, a: its width over its height
+      vec3 wnGar(vec2 c, float a, float s) { if (uGa < 0.5 || fract(s * 53.9 + 0.21) > 0.17) return vec3(0.0); float k = fract(s * 7.7), n = floor(9.0 * a + 3.0), i = floor(c.x * n), x = (i + 0.5) / n, y = 0.90 - 0.13 * abs(sin(x * 3.1416 * (k > 0.5 ? 2.0 : 1.0))); vec2 d = (c - vec2(x, y)) * vec2(a, 1.0); float g = exp(-dot(d, d) * 2600.0) * 3.0 + exp(-dot(d, d) * 160.0) * 0.25;
+        float m = floor(c.y * 9.0), e = step(0.5, c.x); d = (c - vec2(mix(0.035, 0.965, e), (m + 0.5) / 9.0)) * vec2(a, 1.0); if (k < 0.6) { float q = exp(-dot(d, d) * 2600.0) * 3.0 + exp(-dot(d, d) * 160.0) * 0.25; if (q > g) { g = q; i = m + e * 3.0; } }
+        float b = 0.35 + 0.65 * smoothstep(-0.2, 0.6, sin(uRt * (1.5 + 2.0 * k) + mod(i, 4.0) * 1.57)); vec3 col = k < 0.35 ? vec3(1.0, 0.72, 0.34) : mod(i, 4.0) < 0.5 ? vec3(1.0, 0.12, 0.08) : mod(i, 4.0) < 1.5 ? vec3(0.15, 0.9, 0.25) : mod(i, 4.0) < 2.5 ? vec3(0.2, 0.4, 1.0) : vec3(1.0, 0.7, 0.1); return col * g * b; }
       vec4 drape(vec2 c, float W, float sd) { float h1 = fract(sd * 5.7 + 0.21), h2 = fract(sd * 23.1 + 0.43), h3 = fract(sd * 37.9 + 0.17); if (h1 > 0.78) return vec4(0.0); vec2 p = c + rmV.xy * 0.14; float l = 0.08 + 0.26 * h2, r = 0.06 + 0.26 * h3, k = max(step(p.x, l), step(1.0 - r, p.x)), x = p.x * W, f = 0.5 + 0.5 * sin(x * 46.0 + 1.6 * sin(x * 13.0 + sd * 50.0) + (1.0 - p.y) * 0.8);
         vec3 col = mix(mix(vec3(0.74, 0.68, 0.58), vec3(0.42, 0.46, 0.48), step(0.55, h2)), mix(vec3(0.50, 0.22, 0.18), vec3(0.62, 0.55, 0.36), h3), step(0.7, h3)) * (0.45 + 0.55 * f); if (k > 0.5) return vec4(col, 1.0); if (h1 < 0.4) return vec4(vec3(0.82) * (0.7 + 0.3 * (0.5 + 0.5 * sin(x * 90.0 + 2.0 * sin(x * 17.0)))), 0.38); return vec4(0.0); }
 `;
-  return { U, GLSL, KIND };
+  return { U, GLSL, WNLO, KIND };
 }
