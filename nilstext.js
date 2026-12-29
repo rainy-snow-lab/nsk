@@ -6,7 +6,7 @@
 // Rules for the lines: people say what they need to say; one joke a scene at most, and it comes from the situation; nobody explains the moral.
 export const WHO = {
   N: ['Нильс', 'Nils'], G: ['Галина, проводница', 'Galina, train conductor'], T: ['Антонина Павловна', 'Antonina Pavlovna'], K: ['Костя', 'Kostya'], U: ['Билетёр', 'Usher'], X: ['Олег', 'Oleg'], Z: ['Смотритель', 'Zookeeper'], B: ['Виктор Степанович', 'Viktor Stepanovich'],
-  I: ['Лидия Сергеевна', 'Lidiya Sergeyevna'], J: ['Борис', 'Boris'], Y: ['Прохожая', 'Passer-by'], P: ['Прохожий', 'Passer-by'], O: ['Сосед', 'Neighbour'], C: ['Проводница', 'Conductor'], V: ['Объявление', 'Announcement'],
+  I: ['Лидия Сергеевна', 'Lidiya Sergeyevna'], J: ['Борис', 'Boris'], Y: ['Продавщица варежек', 'Mitten seller'], P: ['Прохожий', 'Passer-by'], O: ['Сосед', 'Neighbour'], C: ['Проводница', 'Conductor'], V: ['Объявление', 'Announcement'],
 };
 export const SAY = {
   // ------------------------------------------------------------ 12 January
@@ -146,17 +146,17 @@ export const SAY = {
   ],
   ask1: [
     ['N', 'Простите, вы не видели мужчину с таким же рюкзаком, как у меня?', 'Excuse me, have you seen a man with a backpack like mine?', { s: 'two' }],
-    ['Y', 'Пожилой, в вязаной шапке? Видела утром у метро. Он сильно хромал.', 'An old man, in a knitted hat? I saw him near the metro this morning. He was walking very badly.', { s: 'a' }],
-    ['Y', 'Спросите вон того мужчину, он с ним разговаривал.', 'Ask that man over there. He talked to him.', { s: 'a', g: 'point' }],
+    ['Y', 'Пожилой, в вязаной шапке? Видела, я тут с утра стою. Он сильно хромал.', 'An old man, in a knitted hat? Yes, I am here since morning. He was walking very badly.', { s: 'a' }],
+    ['Y', 'Спросите мужчину у кофейни, за ёлкой. Он с ним разговаривал.', 'Ask the man by the coffee shop, behind the tree. He talked to him.', { s: 'a', g: 'point' }],
   ],
   ask2: [
     ['N', 'Вы сегодня говорили с человеком, у которого синий рюкзак?', 'Did you talk to a man with a blue backpack today?', { s: 'two' }],
     ['P', 'Говорил. Он хотел спуститься в метро, а с больной ногой по лестнице никак. Я предложил вызвать врача, отказался.', 'Yes. He wanted to go down to the metro, but with his leg he can\'t do the stairs. I said, let\'s call a doctor. He said no.', { s: 'a' }],
-    ['P', 'Сказал, что его ждут. Там его сосед стоит, он подскажет.', 'He said that people are waiting for him. His neighbour is over there, ask him.', { s: 'a', g: 'point' }],
+    ['P', 'Сказал, что его ждут. Сосед его там, у ёлки, с санками. Он подскажет.', 'He said that people are waiting for him. His neighbour is there by the tree, with a sled. Ask him.', { s: 'a', g: 'point' }],
   ],
   ask3: [
     ['N', 'Здравствуйте. Вы сосед Виктора Степановича?', 'Hello. Are you Viktor Stepanovich\'s neighbour?', { s: 'two' }],
-    ['O', 'Сосед. Второй час уговариваю его идти домой. Упрямый. Вон он, у ёлки сидит.', 'Yes, the neighbour. More than one hour I tell him: go home. He doesn\'t listen. There he is, near the tree.', { s: 'a', g: 'point' }],
+    ['O', 'Сосед. Второй час зову его домой. Санки привёз, а он не садится. Упрямый! Вон он, на скамейке.', 'Yes, the neighbour. More than one hour I tell him: go home. I brought a sled, and he will not sit on it. There he is, on the bench.', { s: 'a', g: 'point' }],
   ],
   belyaev: [
     ['N', 'Виктор Степанович?', 'Viktor Stepanovich?', { s: 'two' }],

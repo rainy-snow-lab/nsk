@@ -11,6 +11,8 @@ const G2 = {
   cold: t => { const k = 0.012 * Math.sin(t * 13); return { L: [0.05, 1.33 + k, 0.23], R: [-0.05, 1.33 - k, 0.23], lh: [0.8, -0.8, 0], rh: [-0.8, -0.8, 0], lf: [-0.25, 1, 0.1], rf: [0.25, 1, 0.1], ln: [-1, 0, 0], rn: [1, 0, 0], hd: 0.22 }; },
   // an open hand, palm up, at the height of the waist
   point: t => ({ L: [0.34, 1.12 + 0.015 * Math.sin(t * 2), 0.36], lh: [0.35, -1, -0.35], lf: [0.45, 0.25, 1], ln: [0, 1, -0.2] }),
+  // a sip from a paper cup held in the right hand
+  sip: t => { const k = clamp(Math.sin(clamp(t / 2.6, 0, 1) * PI) * 1.7, 0, 1); return { R: [-0.20 + 0.10 * k, 1.12 + 0.33 * k, 0.30 - 0.09 * k], rh: [-0.6, -1, -0.2], rf: [0.55, 0.25, 0.8], rn: [0.6, 0, -0.5], hd: -0.10 * k }; },
   phone: t => ({ R: [-0.12, 1.33 + 0.01 * Math.sin(t * 1.7), 0.33], rh: [-0.4, -1, -0.2], rf: [0.1, 1, 0.25], rn: [0, 0.2, -1] }),
   clap: t => { const k = 0.035 + 0.13 * Math.abs(Math.sin(t * 9)); return { L: [k, 1.3, 0.34], R: [-k, 1.3, 0.34], lh: [0.8, -0.8, 0], rh: [-0.8, -0.8, 0], lf: [0, 0.8, 0.6], rf: [0, 0.8, 0.6], ln: [-1, 0, 0], rn: [1, 0, 0] }; },
   cheer: t => { const k = 0.035 * Math.sin(t * 8); return { L: [0.27, 1.46 + k, 0.25], R: [-0.27, 1.46 - k, 0.25], lh: [0.5, -1, -0.1], rh: [-0.5, -1, -0.1], lf: [0, 1, 0.15], rf: [0, 1, 0.15], ln: [-1, 0, 0.2], rn: [1, 0, 0.2], hop: 0.03 * Math.abs(Math.sin(t * 8)) }; },
