@@ -29,6 +29,7 @@ hatch: "Modern Hatchback - Low Poly model", DanielZhabotinsky, https://sketchfab
 logan: "Renault Logan 2004", goooddenis, https://sketchfab.com/3d-models/e4f9463f6e004b90bb977d12f6375b9c
 tucson: "2015 Hyundai Tucson", razor24, https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589
 cruze: "Chevrolet Cruze 2011", alexnazario63, https://sketchfab.com/3d-models/c532af3fb6c74b7bb4a85cec6cd48e33
+cars/wheel.webp - the rims of these two cars (tucson, cruze), taken from their pictures, without the brakes that were painted between the spokes; the game draws the brake disc and the caliper there itself. The same licence as the cars.
 vaz07: "Old Car - VAZ 2107", prephonat, https://sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb
 niva: "Good Old Niva", Livagof, https://sketchfab.com/3d-models/93fc33be25e34b44b205c5b962d66e61
 nexia: "Daewoo - Nexia\Cielo", SevKa, https://sketchfab.com/3d-models/90006f59fd594d2b95f1469f651491f1
@@ -213,3 +214,6 @@ The buildings of sights.js, lenin.js, marks.js and the bridges of bridges.js are
 The place of the rink follows OpenStreetMap; its size, pavilion, lights, boards and skaters are made up for the game. All models, textures and shaders of the rink are made by the program.
 Music of the rink, played by the program note by note: the first theme of "An der schoenen blauen Donau", op. 314, by Johann Strauss II (1866, public domain), and a waltz made up for the game.
 The conversations in lines.js are made up; voice/t.mp3 holds them as synthetic speech, made with Silero Models like the other voices (see "Voices" above).
+
+== The first screen (img/) ==
+img/*.webp - pictures taken in the game itself.
