@@ -1,5 +1,10 @@
 // The English words of the game: Russian phrase -> English phrase; {} stands for a name or a number, {2} for the second one of the Russian phrase. See i18n.js.
 export const EN = {
+"Геймпад подключён: {}. Значки кнопок можно сменить в настройках":"Gamepad connected: {}. The button icons can be changed in the settings",
+"Значки кнопок геймпада":"Gamepad button icons",
+"Определять":"Detect",
+"Подключён: {}. Показываем значки {}":"Connected: {}. Showing the icons of {}",
+"Джойстик не подключён или на нём ещё не нажали кнопку":"No gamepad is connected, or no button has been pressed on it yet",
 "Лыжи: ‹@LS› — толкаться, поворачивать и тормозить, ‹@LF› — на горку, ‹@DN› — снять":"Skis: ‹@LS› to push, turn and brake, ‹@LF› to a slope, ‹@DN› to take them off",
 "Коньки: ‹@LS› — толкаться, поворачивать и тормозить, ‹@B› — прыжок, ‹@A› — снять":"Skates: ‹@LS› to push, turn and brake, ‹@B› to jump, ‹@A› to take them off",
 "Весь город открыт сразу: идите, куда хочется":"The whole city is open: go wherever you like",
@@ -1834,7 +1839,6 @@ export const EN = {
 "радио, в машине посмотреть назад":"radio; in the car, look back",
 "Крестовина":"D-pad",
 "карта, альбом, фотография, лыжи":"map, album, photo, skis",
-"Геймпад подключён":"Gamepad connected",
 "Остановка:":"Stop:",
 "Следующая:":"Next:",
 "Пополнить карту":"Top up the card",
