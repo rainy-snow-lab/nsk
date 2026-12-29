@@ -67,7 +67,7 @@ const KIDOUT = new Set(['Можно ещё немного погулять?', '�
 // the calendar of Novosibirsk: 'ny' in the last days of December, 'ny2' in the first days of January, '' on all the others
 export function festive() { const d = new Date(Date.now() + 7 * 3600e3), m = d.getUTCMonth(), n = d.getUTCDate(); return m === 11 && n >= 18 ? 'ny' : m === 0 && n <= 10 ? 'ny2' : ''; }
 
-export function createTalk({ THREE, camera, people, context, isMuted, vox }) {
+export function createTalk({ THREE, camera, people, context, isMuted, vox, mouth = () => {} }) {
   const css = document.createElement('style'); css.textContent = '#talk{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}#talk div{position:absolute;left:0;top:0;max-width:230px;width:max-content;box-sizing:border-box;background:#fffffff0;color:#141a26;border-radius:13px;padding:6px 11px;font:600 14px/1.3 "Segoe UI",Roboto,system-ui,sans-serif;box-shadow:0 2px 10px #0005;transition:opacity .25s;opacity:0}#talk div::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid #0000;border-top-color:#fffffff0;border-bottom:0}#talk .tel::before{content:"";display:inline-block;width:8px;height:13px;margin:0 7px -2px 0;border-radius:2px;background:#141a26;box-shadow:inset 0 0 0 1.5px #141a26,inset 0 0 0 9px #7fb2ff}.intro #talk,.nohud #talk{visibility:hidden}'; document.head.append(css);
   const box = document.createElement('div'); box.id = 'talk'; box.setAttribute('aria-hidden', 'true'); document.body.append(box); const pool = [0, 1, 2].map(() => { const d = document.createElement('div'); box.append(d); return { d, p: null, t: 0 }; });
   let mode = 0, wait = 5, dlg = null, lastP = null; const recent = new Map(), VO = p => p.kid ? 'k' : p.fem ? 'f' : 'm';   // phrase -> when it was last heard
@@ -78,7 +78,7 @@ export function createTalk({ THREE, camera, people, context, isMuted, vox }) {
   const heard = (p, s) => mode === 0 && vox ? vox.dur(s, p.kid ? 'k' : p.fem ? 'f' : 'm') : 0;   // how long the recording lasts: the bubble and the answer wait for it
   // a telephone call: {p: who, c: lines, k: names of the recordings, i: next line, t: until then, e: how far the phone is raised}
   let call = null; const LISTEN = () => 1.3 + Math.random() * 1.5;
-  function show(p, s, k) { let b = pool.find(q => q.t > 0 && q.p && q.p.key === p.key) || pool.find(q => q.t <= 0) || pool[0]; b.p = p; b.t = Math.max(k ? 1.2 + s.length * 0.055 : len(s), heard(p, k || s) + 0.4); b.d.textContent = s; b.d.classList.toggle('tel', !!k); b.d.style.opacity = 1; voice(s, p, p.d || 3, k); return b.t; }
+  function show(p, s, k) { let b = pool.find(q => q.t > 0 && q.p && q.p.key === p.key) || pool.find(q => q.t <= 0) || pool[0]; b.p = p; b.t = Math.max(k ? 1.2 + s.length * 0.055 : len(s), heard(p, k || s) + 0.4); b.d.textContent = s; b.d.classList.toggle('tel', !!k); b.d.style.opacity = 1; voice(s, p, p.d || 3, k); mouth(p, b.t - 0.45); return b.t; }
   // of all that fits here one takes what has not been heard for the longest time, by chance among the freshest half
   const fresh = L => { if (!L.length) return null; const N = L.filter(q => !heardAt(q.s)); if (N.length) return N[Math.random() * N.length | 0]; const O = [...L].sort((a, b) => heardAt(a.s) - heardAt(b.s)); return O[Math.random() * Math.max(1, O.length * 0.4) | 0]; };
   // what these two could say: {s: phrases, a, b: who speaks first and second}

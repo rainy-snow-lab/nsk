@@ -109,7 +109,7 @@ ${city ? `      if (uFk > 0.0) { vec3 P = vpos(vUv); float D = length(P); if (D 
 #ifndef FLATN
           vec2 px = 1.0 / vec2(textureSize(tDepth, 0)); vec3 l = vpos(vUv - vec2(px.x, 0.0)), r = vpos(vUv + vec2(px.x, 0.0)), b = vpos(vUv - vec2(0.0, px.y)), t = vpos(vUv + vec2(0.0, px.y)); N = normalize(cross(abs(l.z - P.z) < abs(r.z - P.z) ? P - l : r - P, abs(b.z - P.z) < abs(t.z - P.z) ? P - b : t - P)); N = (uCw * vec4(N, 0.0)).xyz;
 #endif
-          vec3 E = cityAt((uCw * vec4(P, 1.0)).xyz, N) * uFk; E /= 1.0 + 0.42 * max(E.r, max(E.g, E.b)); E *= 1.12; if (E.r + E.g + E.b > 0.0004) { float fx = clamp((D - uFogR.x) / (uFogR.y - uFogR.x), 0.0, 1.0), ff = 1.0 - fx * fx * (3.0 - 2.0 * fx);
+          vec3 E = cityAt((uCw * vec4(P, 1.0)).xyz, N) * uFk; E /= 1.0 + 0.42 * max(E.r, max(E.g, E.b)); E *= 1.12 * clamp(1.0 + wet, 0.0, 1.0); if (E.r + E.g + E.b > 0.0004) { float fx = clamp((D - uFogR.x) / (uFogR.y - uFogR.x), 0.0, 1.0), ff = 1.0 - fx * fx * (3.0 - 2.0 * fx);
             vec3 al = c.rgb / uAmb; al = al / (1.0 + al * 0.32); al = mix(vec3(dot(al, vec3(0.3, 0.55, 0.15))), al, 0.76); float hot = smoothstep(2.2, 6.0, max(c.r, max(c.g, c.b))); c.rgb += al * E * ff * (1.0 - hot); } } }` : ''}
 #ifndef LITE
       if (uFk > 0.0 && wet > 0.03) { vec2 vp = 1.0 / vec2(textureSize(tS, 0)); vec4 s = vec4(0.0); for (int y = -3; y <= 3; y++) for (int x = -1; x <= 1; x++) { vec4 q = texture2D(tS, vUv + vec2(float(x), float(y)) * vp); float w = q.a * exp(-float(y * y) * 0.16 - float(x * x) * 0.7); s += vec4(q.rgb * w, w); } if (s.w > 0.0) c.rgb += s.rgb / s.w * min(wet * 1.25, 1.0); }
