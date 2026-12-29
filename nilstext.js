@@ -186,7 +186,7 @@ export const SAY = {
   time: [
     ['B', 'Нильс, а сколько времени?', 'Nils, what time is it?', { s: 'a', who: 'B' }],
     ['N', 'Семнадцать сорок пять.', 'A quarter to six.', { s: 'm', g: 'watch' }],
-    ['B', 'Такси не берите: снегопад, мосты стоят. Только метро. До «Красного проспекта», там переход на «Сибирскую» и одна остановка до вокзала.', 'Do not take a taxi. Big snow, the bridges are full of cars. Only the metro. Krasny Prospekt, there you change to Sibirskaya, and one more stop to the station.', { s: 'a', who: 'B' }],
+    ['B', 'Такси не берите: снегопад, весь центр стоит в пробке. Только метро, «Речной вокзал» вот он, рядом. До «Красного проспекта», там переход на «Сибирскую» и одна остановка до вокзала.', 'Do not take a taxi. Big snow, the whole centre is one traffic jam. Only the metro, Rechnoy Vokzal is right here. To Krasny Prospekt, there you change to Sibirskaya, and one more stop to the station.', { s: 'a', who: 'B' }],
     ['N', 'Спасибо вам. За всё.', 'Thank you. For everything.', { s: 'm' }],
     ['B', 'Бегите. Я положил вам в рюкзак один рисунок, посмотрите в поезде.', 'Run! I put a drawing in your backpack. Look at it in the train.', { s: 'two', g: 'wave' }],
   ],
@@ -210,6 +210,12 @@ export const SAY = {
     ['N', 'До свидания! Спасибо!', 'Goodbye! Thank you!', { s: 'm', g: 'wave' }],
   ],
   last: [['N', 'Это был Новосибирск.', 'That was Novosibirsk.'], ['N', 'Следующая станция — Красноярск.', 'The next stop is Krasnoyarsk.']],
+  // the end of the film itself, to the camera
+  subscribe: [
+    ['N', 'Если вам понравился этот фильм, подписывайтесь на мой канал и ставьте лайк.', 'If you liked this film, subscribe to my channel and give it a like.'],
+    ['N', 'И пишите в комментариях, куда мне поехать дальше. Я читаю всё.', 'And write in the comments where I should go next. I read them all.'],
+    ['N', 'До встречи в следующем видео. Пока!', 'See you in the next video. Bye!'],
+  ],
 };
 // the conductor at the end: in time or not
 export const LATE = {

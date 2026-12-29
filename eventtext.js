@@ -1,0 +1,147 @@
+// What people say in the small incidents of the streets (events.js). Every line: who speaks, Russian, English; both are recorded (voice/q.mp3, voice/x.mp3). The people are invented; what the quiz says about the city
+// is taken from open sources (the encyclopaedias, turizm.nso.ru, the sites of the theatre, the metro and Akademgorodok). Nothing here gives away whether the player is a man or a woman.
+// voices: f a woman, m a man, k a child
+export const WHO = {
+  D: ['Водитель', 'Driver', 'f'], H: ['Хозяин собаки', 'Dog owner', 'm'], T: ['Голос в телефоне', 'Voice on the phone', 'm'], F: ['Прохожая', 'Passer-by', 'f'], S: ['Дед Мороз', 'Grandfather Frost', 'm'], R: ['Ведущая', 'Presenter', 'f'],
+  V: ['Приезжий', 'Visitor', 'm'], C: ['Мальчик', 'Boy', 'k'], G: ['Шахматист', 'Chess player', 'm'], M: ['Музыкант', 'Musician', 'm'], P: ['Прохожая', 'Passer-by', 'f'], Q: ['Прохожий', 'Passer-by', 'm'], L: ['Прохожая', 'Passer-by', 'f'], B: ['Бабушка с сумкой', 'Elderly woman', 'f'],
+};
+export const NAME = {
+  push: ['Машина в сугробе', 'A car in a snowdrift'], dog: ['Беглец', 'The runaway'], phone: ['Чужой звонок', 'Somebody\'s phone'], fruit: ['Мандарины', 'Mandarins'], frost: ['Дырявый мешок', 'A hole in the sack'], tv: ['Прямой эфир', 'Live on air'], way: ['Как пройти?', 'Which way?'],
+  range: ['Чемпион двора', 'Champion of the yard'], chess: ['Мат в один ход', 'Mate in one'], busk: ['Уличный музыкант', 'A street musician'], sky: ['Небо над городом', 'The sky above the city'], mitten: ['Варежка', 'The mitten'], bag: ['Тяжёлая сумка', 'A heavy bag'],
+};
+export const SAY = {
+  push: {
+    hail: ['D', 'Простите! Можно вас на минуту?', 'Excuse me! Have you got a minute?'],
+    ask: ['D', 'Застряла, и ни туда ни сюда. Толкнёте сзади? Вместе раскачаем.', 'I am stuck, it goes neither forward nor back. Could you push from behind? Together we can rock it out.'],
+    go: ['D', 'Спасибо! Толкайте, когда машина подаётся вперёд.', 'Thank you! Push when the car rolls forward.'],
+    mid: ['D', 'Пошла, пошла! Ещё раз!', 'It is moving! Once more!'], near: ['D', 'Чуть-чуть осталось!', 'Almost there!'],
+    win: ['D', 'Выехала! Огромное вам спасибо. Возьмите на кофе, согреетесь.', 'I am out! Thank you so much. Take this for a coffee and warm yourself up.'],
+    no: ['D', 'Ничего, подожду кого-нибудь ещё.', 'Never mind, I will wait for somebody else.'],
+  },
+  dog: {
+    hail: ['H', 'Помогите, пожалуйста! Собака убежала!', 'Please help! My dog has run off!'],
+    ask: ['H', 'Буран увидел белку и вырвал поводок. Он добрый, но думает, что это игра. Поможете поймать?', 'Buran saw a squirrel and pulled the lead out of my hand. He is friendly, but he thinks it is a game. Will you help me catch him?'],
+    go: ['H', 'Только не бегите за ним: чем быстрее вы, тем быстрее он. Подойдите шагом.', 'Just do not run after him. The faster you go, the faster he goes. Walk up slowly.'],
+    call: ['H', 'Буран! Ко мне!', 'Buran! Come here!'],
+    win: ['H', 'Буран! Вот хулиган. Спасибо вам, я бы до вечера за ним ходил.', 'Buran! You rascal. Thank you, I would have been walking after him until evening.'],
+    no: ['H', 'Ладно, покричу ещё. Буран!', 'All right, I will call him again. Buran!'],
+  },
+  phone: {
+    a: ['T', 'Алло! Кто это? Это мой телефон!', 'Hello! Who is this? That is my phone!'],
+    b: ['T', 'Вы его нашли? Вот повезло! Я совсем рядом, звоню с чужого. Стою на улице и машу рукой.', 'You found it? What luck! I am very near, calling from somebody else\'s phone. I am standing in the street and waving.'],
+    go: ['T', 'Спасибо! Жду вас.', 'Thank you! I will be waiting.'],
+    win: ['T', 'Он самый! Там фотографии внучки за три года. Возьмите, пожалуйста, это вам.', 'That is the one! It has three years of photos of my granddaughter. Please take this, it is for you.'],
+    take: ['T', 'И вам спасибо. Хорошего дня!', 'Thank you too. Have a good day!'],
+    give: ['T', 'Тогда просто спасибо. Хорошие у нас люди живут.', 'Then simply thank you. Good people live in this city.'],
+    no: ['T', 'Ладно. Положите хотя бы на видное место!', 'All right. At least put it where it can be seen!'],
+  },
+  fruit: {
+    hail: ['F', 'Ой! Пакет порвался!', 'Oh no! My bag has torn!'],
+    ask: ['F', 'Мандарины катятся во все стороны! Помогите собрать, пожалуйста!', 'My mandarins are rolling everywhere! Please help me pick them up!'],
+    half: ['F', 'Вон там ещё несколько!', 'There are a few more over there!'],
+    win: ['F', 'Все до одного! Берите себе парочку, они сладкие.', 'Every single one! Take a couple for yourself, they are sweet.'],
+  },
+  frost: {
+    hail: ['S', 'Ох, беда! Добрый человек, выручай!', 'Oh dear! Kind soul, help me out!'],
+    ask: ['S', 'Мешок прохудился, подарки по дороге рассыпал. А утренник через две минуты! Соберёшь?', 'My sack has a hole, and the presents have fallen out along the way. The children\'s party starts in two minutes! Will you collect them?'],
+    go: ['S', 'Их шесть, они блестят на снегу. Поспеши!', 'There are six of them, they shine in the snow. Hurry!'],
+    win: ['S', 'Успели! А теперь, как положено, стишок.', 'Just in time! And now, as is the custom, a poem.'],
+    r1: ['S', 'Ну, эту все знают! Держи подарок.', 'Well, everybody knows that one! Here is your present.'],
+    r2: ['S', 'Пушкин! Уважил дедушку. Держи подарок.', 'Pushkin! You have pleased an old man. Here is your present.'],
+    r3: ['S', 'Вот это по-нашему! Держи подарок.', 'Now that is the spirit! Here is your present.'],
+    late: ['S', 'Не все, да ладно. Скажу детям, что олени застряли. Спасибо!', 'Not all of them, but never mind. I will tell the children that the reindeer got stuck. Thank you!'],
+    no: ['S', 'Эх, придётся самому.', 'Ah well, I will have to do it myself.'],
+  },
+  tv: {
+    hail: ['R', 'Здравствуйте! Телеканал «Сибирский день», мы в прямом эфире!', 'Hello! Siberian Day television, we are live!'],
+    ask: ['R', 'Проверяем, как горожане знают Новосибирск. Три вопроса, за верный ответ двести рублей. Играем?', 'We are checking how well people know Novosibirsk. Three questions, two hundred roubles for a right answer. Shall we play?'],
+    ok: ['R', 'Верно!', 'Correct!'], bad: ['R', 'Увы, нет.', 'I am afraid not.'],
+    end3: ['R', 'Три из трёх! Вот кто по-настоящему знает свой город!', 'Three out of three! Here is somebody who really knows the city!'],
+    end: ['R', 'Спасибо за игру! В следующий раз получится ещё лучше.', 'Thank you for playing! Next time it will go even better.'],
+    no: ['R', 'Понимаем! Хорошего вам дня.', 'We understand! Have a good day.'],
+  },
+  way: {
+    hail: ['V', 'Извините, не подскажете дорогу?', 'Excuse me, could you tell me the way?'],
+    opera: ['V', 'Ищу оперный театр. В какую он сторону?', 'I am looking for the opera house. Which way is it?'],
+    station: ['V', 'Мне нужно на вокзал. В какую сторону идти?', 'I need the railway station. Which way do I go?'],
+    circus: ['V', 'Хочу попасть в цирк. В какую сторону идти?', 'I want to get to the circus. Which way do I go?'],
+    globus: ['V', 'Ищу театр «Глобус». В какую он сторону?', 'I am looking for the Globus Theatre. Which way is it?'],
+    quay: ['V', 'Хочу выйти к Оби, на набережную. В какую это сторону?', 'I would like to walk to the Ob embankment. Which way is that?'],
+    zoo: ['V', 'Мне в зоопарк, к белым медведям. В какую сторону идти?', 'I am going to the zoo, to see the polar bears. Which way do I go?'],
+    marx: ['V', 'Ищу площадь Маркса. В какую она сторону?', 'I am looking for Karl Marx Square. Which way is it?'],
+    nevsky: ['V', 'Ищу собор Александра Невского. В какую он сторону?', 'I am looking for the Alexander Nevsky Cathedral. Which way is it?'],
+    park: ['V', 'Как пройти в Центральный парк? В какую сторону?', 'How do I get to the Central Park? Which way?'],
+    ok: ['V', 'Точно! Спасибо, теперь не заблужусь.', 'Right! Thank you, now I will not get lost.'],
+    near: ['V', 'Примерно туда? Понятно, спасибо!', 'Roughly that way? I see, thank you!'],
+    bad: ['V', 'Странно, а карта показывает в другую сторону. Точно туда?', 'Strange, the map shows another direction. Are you sure?'],
+    lost: ['V', 'Ладно, спрошу ещё у кого-нибудь. Спасибо!', 'All right, I will ask somebody else. Thank you!'],
+  },
+  range: {
+    hail: ['C', 'Спорим, не собьёте ни одного ведра?', 'I bet you cannot knock down a single bucket!'],
+    ask: ['C', 'Три ведра, шесть снежков. Кто сбил все, тот чемпион двора!', 'Three buckets, six snowballs. Whoever knocks them all down is the champion of the yard!'],
+    hit: ['C', 'Ого! Точно в цель!', 'Wow! Right on target!'], miss: ['C', 'Мимо!', 'Missed!'],
+    win: ['C', 'Все три! Вы чемпион двора!', 'All three! You are the champion of the yard!'],
+    some: ['C', 'Неплохо! Но чемпион пока я.', 'Not bad! But I am still the champion.'],
+    zero: ['C', 'Ничего, я тоже не сразу научился.', 'Never mind, I did not learn it at once either.'],
+  },
+  chess: {
+    hail: ['G', 'Не сыграете со мной? Партнёр мой замёрз и ушёл.', 'Would you play with me? My partner got cold and went home.'],
+    ask: ['G', 'Вот задачка: белые ставят мат в один ход. Найдёте?', 'Here is a problem: White mates in one move. Can you find it?'],
+    ok: ['G', 'Мат! Вот это глаз. Ещё одну?', 'Checkmate! What an eye. Another one?'], bad: ['G', 'Нет, король ещё уйдёт. Подумайте.', 'No, the king can still escape. Think again.'],
+    end: ['G', 'Приходите ещё, я тут каждый день.', 'Come again, I am here every day.'], no: ['G', 'Жаль. Тогда просто доброго дня.', 'A pity. Then simply have a good day.'],
+  },
+  busk: {
+    w: ['M', 'Спасибо! Этот вальс играл ещё мой дед.', 'Thank you! My grandfather used to play this waltz.'], d: ['M', 'А ну, шире круг! Сейчас согреемся!', 'Make room, everybody! This will warm us up!'],
+    end: ['M', 'Спасибо, что остановились. На морозе это дорогого стоит.', 'Thank you for stopping. In this frost it means a lot.'],
+  },
+  sky: {
+    a1: ['P', 'Смотрите, северное сияние! Здесь, в Новосибирске!', 'Look, the northern lights! Here, in Novosibirsk!'], a2: ['Q', 'Такое раз в несколько лет бывает. Снимайте скорее!', 'This happens once in several years. Take a picture, quick!'],
+    h1: ['P', 'Смотрите, вокруг солнца радуга!', 'Look, there is a rainbow round the sun!'], h2: ['Q', 'Это гало: ледяные кристаллы в воздухе. Обычно к морозу.', 'That is a halo: crystals of ice in the air. It usually means frost.'],
+  },
+  mitten: {
+    win: ['L', 'Ой, моя! А я и не заметила. Спасибо, это бабушка вязала.', 'Oh, it is mine! I did not even notice. Thank you, my grandmother knitted it.'],
+  },
+  bag: {
+    hail: ['B', 'Помогите, пожалуйста, с сумкой!', 'Could you help me with this bag, please?'],
+    ask: ['B', 'Мне только до подъезда, он рядом, да скользко очень. Донесёте?', 'I only need to get to my door. It is near, but it is so slippery. Will you carry it?'],
+    t1: ['B', 'Я в этом городе с шестидесятых. Молодыми каждый выходной на лыжах в лес ездили.', 'I have been in this city since the sixties. When we were young, we went skiing in the forest every weekend.'],
+    t2: ['B', 'А когда метро открыли, всем домом ездили кататься. Просто так, туда и обратно.', 'And when the metro opened, our whole house went for a ride. Just for fun, there and back.'],
+    slow: ['B', 'Подождите меня, я не такая быстрая!', 'Wait for me, I am not so fast!'],
+    win: ['B', 'Вот и пришли. Держите пирожок, ещё тёплый, с капустой.', 'Here we are. Take a pie, it is still warm, with cabbage.'],
+    no: ['B', 'Ну ничего, потихоньку дойду.', 'Never mind, I will get there little by little.'],
+  },
+};
+// ---- the quiz: question, three answers, the number of the right one, what the presenter adds
+export const QUIZ = [
+  [['Как назывался Новосибирск до 1926 года?', 'What was Novosibirsk called before 1926?'], [['Новониколаевск', 'Novonikolayevsk'], ['Обск', 'Obsk'], ['Сибирск', 'Sibirsk']], 0, ['До двадцать шестого года город носил имя Новониколаевск.', 'Until nineteen twenty-six the city was called Novonikolayevsk.']],
+  [['В каком году основан Новосибирск?', 'In which year was Novosibirsk founded?'], [['1793', '1793'], ['1893', '1893'], ['1903', '1903']], 1, ['Город вырос из посёлка строителей железнодорожного моста, а началось всё в тысяча восемьсот девяносто третьем.', 'The city grew out of a settlement of railway bridge builders, and it all began in eighteen ninety-three.']],
+  [['Какой длины новосибирский метромост?', 'How long is the metro bridge of Novosibirsk?'], [['Около 800 метров', 'About 800 metres'], ['2145 метров', '2145 metres'], ['5 километров', '5 kilometres']], 1, ['Две тысячи сто сорок пять метров вместе с эстакадами. Это самый длинный метромост в мире.', 'Two thousand one hundred and forty-five metres with its approaches. It is the longest metro bridge in the world.']],
+  [['Когда в Новосибирске открылось метро?', 'When did the Novosibirsk metro open?'], [['В 1976 году', 'In 1976'], ['В 1986 году', 'In 1986'], ['В 1996 году', 'In 1996']], 1, ['В январе восемьдесят шестого. Это первое метро в Сибири.', 'In January nineteen eighty-six. It was the first metro in Siberia.']],
+  [['Когда открылся оперный театр?', 'When did the opera house open?'], [['В 1935 году', 'In 1935'], ['В мае 1945 года', 'In May 1945'], ['В 1961 году', 'In 1961']], 1, ['Двенадцатого мая сорок пятого, через три дня после Победы.', 'On the twelfth of May nineteen forty-five, three days after Victory Day.']],
+  [['Как прозвали оперный театр за огромный купол?', 'What is the opera house nicknamed for its huge dome?'], [['Обский маяк', 'The Lighthouse of the Ob'], ['Снежный дворец', 'The Snow Palace'], ['Сибирский Колизей', 'The Siberian Colosseum']], 2, ['Сибирский Колизей. Его купол держится без единой колонны.', 'The Siberian Colosseum. Its dome stands without a single column.']],
+  [['Кто выбрал место для железнодорожного моста через Обь?', 'Who chose the place for the railway bridge over the Ob?'], [['Антон Чехов', 'Anton Chekhov'], ['Николай Гарин-Михайловский', 'Nikolai Garin-Mikhailovsky'], ['Дмитрий Менделеев', 'Dmitri Mendeleev']], 1, ['Инженер и писатель Гарин-Михайловский. Его имя носит площадь у вокзала.', 'Garin-Mikhailovsky, an engineer and a writer. The square by the railway station bears his name.']],
+  [['Когда в городе родился миллионный житель?', 'When was the millionth citizen born?'], [['В 1932 году', 'In 1932'], ['В 1962 году', 'In 1962'], ['В 1992 году', 'In 1992']], 1, ['В шестьдесят втором. Город стал миллионером меньше чем за семьдесят лет.', 'In nineteen sixty-two. The city reached a million in less than seventy years.']],
+  [['Кому стоит памятник в Академгородке?', 'Who has a monument in Akademgorodok?'], [['Лабораторной мыши', 'The laboratory mouse'], ['Снежному человеку', 'The yeti'], ['Первому трактору', 'The first tractor']], 0, ['Лабораторной мыши. Она в очках и вяжет спираль ДНК.', 'The laboratory mouse. She wears glasses and knits a spiral of DNA.']],
+  [['Какая речка спрятана в трубе под центром города?', 'Which little river is hidden in a pipe under the city centre?'], [['Иня', 'The Inya'], ['Каменка', 'The Kamenka'], ['Тула', 'The Tula']], 1, ['Каменка. Её убрали под землю, а сверху проложили магистраль.', 'The Kamenka. It was put underground, and a highway was laid on top.']],
+  [['Как горожане зовут Новосибирское водохранилище?', 'What do people call the Novosibirsk reservoir?'], [['Обское море', 'The Ob Sea'], ['Большая лужа', 'The Big Puddle'], ['Сибирский залив', 'The Siberian Bay']], 0, ['Обское море. На его берегу стоит Академгородок.', 'The Ob Sea. Akademgorodok stands on its shore.']],
+  [['Какая дорога дала начало городу?', 'Which road gave birth to the city?'], [['Чуйский тракт', 'The Chuya Highway'], ['Шёлковый путь', 'The Silk Road'], ['Транссибирская магистраль', 'The Trans-Siberian Railway']], 2, ['Транссибирская магистраль, точнее, мост, который для неё строили.', 'The Trans-Siberian Railway, or rather the bridge that was built for it.']],
+];
+// ---- mate in one: the pieces, the only move that mates (every position was checked by a program)
+export const MATES = [
+  ['6k1/5ppp/8/8/8/8/5PPP/R5K1', 'a1a8'],
+  ['6rk/6pp/8/6N1/8/8/6PP/6K1', 'g5f7'],
+  ['r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR', 'h5f7'],
+  ['7k/R7/8/8/8/8/8/1R4K1', 'b1b8'],
+  ['5r1k/4Npp1/8/8/8/3R4/5PPP/6K1', 'd3h3'],
+  ['7k/R7/5N2/8/8/8/8/6K1', 'a7h7'],
+  ['2kr4/3p4/8/8/5B2/8/8/5BK1', 'f1a6'],
+  ['3rkr2/8/8/8/8/7Q/8/4K3', 'h3e6'],
+  ['6k1/4Pppp/8/8/8/8/5PPP/6K1', 'e7e8'],
+  ['r4rk1/5ppp/8/6N1/8/7Q/5PPP/6K1', 'h3h7'],
+  ['5rk1/5ppp/8/7Q/8/3B4/5PPP/6K1', 'h5h7'],
+  ['r3r1k1/ppp2p1p/6pB/8/8/2Q5/PPP2PPP/6K1', 'c3g7'],
+  ['2r3k1/5p1p/5BpQ/8/8/8/5PPP/6K1', 'h6g7'],
+  ['k7/8/1K6/8/8/8/8/2R5', 'c1c8'],
+  ['kr6/pp6/8/3N4/8/8/5PPP/6K1', 'd5c7'],
+  ['4rk2/4bp2/8/8/8/8/1Q6/6K1', 'b2h8'],
+];

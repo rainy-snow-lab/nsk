@@ -64,7 +64,7 @@ export function createAmbient({ THREE, scene, camera, getAC, getAud, isMuted, ag
   const BIRDS = { dawn: { gap: [16, 42], w: { tit: 0.36, sparrow: 0.2, crow: 0.18, magpie: 0.1, bullfinch: 0.08, birds: 0.04, woodpecker: 0.04 } },
     day: { gap: [30, 80], w: { tit: 0.3, sparrow: 0.2, magpie: 0.14, crow: 0.14, bullfinch: 0.09, waxwing: 0.05, woodpecker: 0.08 } },
     dusk: { gap: [40, 100], w: { crow: 0.7, magpie: 0.15, tit: 0.15 } } };
-  let t1 = 12, t2 = 14, t3 = 5; return { SND, clip, buf, launch, get plane() { return plane; }, get em() { return em; }, get vir() { return vir; }, callSiren(k) { sirT = -1; force = k || 0; vir = null; if (em) em.life = -1; }, load,
+  let t1 = 12, t2 = 14, t3 = 5; return { SND, clip, buf, launch, bark(x, z) { clip(['dog1', 'dog2'][Math.random() * 2 | 0], ear(x, 0.6, z, 9), 1.1, { rate: R(0.95, 1.1), hp: 160 }); }, get plane() { return plane; }, get em() { return em; }, get vir() { return vir; }, callSiren(k) { sirT = -1; force = k || 0; vir = null; if (em) em.life = -1; }, load,
     update(dt, t, { started, under, night, storm, inCar, dusk = false, snow = false, hour = 13 }) { cab = under ? 0 : inCar ? 0.3 : 1; if (!started) return; if (getAC() && getAud()) load(); fly(dt, t, under); const src = emergency(dt, t); wail(under ? null : src, dt); if (under || !ok()) return; kids(dt); const g = green(player.x, player.z), day = !night;
       // Winter birds: silent at night, liveliest in the first hours of light, sparse by day, and in the evening little but crows on their way to roost
       const ph = night ? null : hour < 11 ? BIRDS.dawn : dusk || hour >= 16 ? BIRDS.dusk : BIRDS.day;
