@@ -111,6 +111,8 @@ export function createUnder(D) {
     for (const x of o.uc.x) { const [s, q] = rel(x, X, Z); if (s > -0.6 && s < RUN + 0.35 && Math.abs(q) < x.hw + 0.25) return Math.abs(q) < x.hw - 0.25 ? 2 : 1; }
     for (const d of o.uc.d) { const [s, q] = doorRel(d, X, Z); if (s > -0.35 && s < 2.7 && Math.abs(q) < 1.45) return Math.abs(q) < (s < -0.1 ? 1.1 : 0.74) ? 2 : 1; }
     return inside(o.uc, X, Z) && !wallHit(o.uc, X, Z, 0.33) ? 2 : 1; }
+  // the height of the floor for somebody in the passage c: the corridor, a stair, the street above it
+  function floor(c, X, Z) { for (const x of c.x) { const [s, q] = rel(x, X, Z); if (Math.abs(q) < x.hw + 0.3 && s > -1.2 && s < RUN) return s <= 0 ? 0 : -DEPTH * s / RUN; } if (inside(c, X, Z)) return -DEPTH; for (const d of c.d) { const [s, q] = doorRel(d, X, Z); if (s > -0.5 && s < 6 && Math.abs(q) < 1.6) return -DEPTH; } return 0; }
   // after a step: which level is it, how high is the floor; returns the door that has been walked through
   function settle(o) { if (!o.uc) { const l = geo.near(o.x, o.z); if (l) for (const x of l) { const [s, q] = rel(x, o.x, o.z); if (s > 0 && s < 2 && Math.abs(q) < x.hw) { o.uc = x.c; o.ux = x; build(x.c); } } if (!o.uc) { o.uy = 0; return null; } }
     let y = -DEPTH; for (const x of o.uc.x) { const [s, q] = rel(x, o.x, o.z); if (Math.abs(q) < x.hw + 0.1 && s > -1.2 && s < RUN) { if (s <= 0) { o.uc = null; o.uy = 0; return null; } y = -DEPTH * s / RUN; } } o.uy = y;
@@ -138,5 +140,5 @@ export function createUnder(D) {
   let fr = 0; function update(dt, pl, q, hide) { const px = pl.x, pz = pl.z; if (fr++ % 12 === 0) { const l = []; for (const x of surf) { const d = Math.hypot(x.p[0] - px, x.p[1] - pz); x.g.visible = !hide && d < (q ? 420 : 260); if (d < 170) l.push([d, x]); } l.sort((a, b) => a[0] - b[0]); let built = 0; for (const [, x] of l) if (!x.c.grp && !built++) build(x.c); const n = l.filter(e => e[1].c.grp); for (let i = 0; i < NW; i++) { const x = n[i] && n[i][1]; if (x && !hide) { uW.value[i].set(x.p[0], x.p[1], x.d[0], x.d[1]); uWh.value[i] = x.hw; } else { uW.value[i].set(1e6, 1e6, 1, 0); uWh.value[i] = 0; } }
       for (const c of comps) if (c.grp) c.grp.visible = !hide && (pl.uc === c || n.slice(0, NW).some(e => e[1].c === c)); }
     people(dt, pl, q, !hide); }
-  return { TILES, cut, build, pass, settle, update, comps, exits, P, at, rel, inside, get act() { return act; } };
+  return { TILES, cut, build, pass, settle, floor, update, comps, exits, P, at, rel, inside, get act() { return act; } };
 }
