@@ -144,6 +144,7 @@ export const EN = {
 "Так бывает, когда устройству не хватает памяти. Место сохранено, можно продолжить.":"This happens when a device runs out of memory. Your place is saved, you can go on.",
 "Школа":"School",
 "Детский сад":"Kindergarten",
+"Подбираем графику…":"Adjusting the graphics…",
 "Подходим к месту…":"Almost there…",
 "Площадь Ленина":"Lenin Square",
 "Ботанический сад":"Botanical Garden",
