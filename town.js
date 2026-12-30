@@ -1,8 +1,9 @@
 // More famous houses of the centre, each after street photographs (Mapillary, Wikimedia Commons): the City Hall, the regional government, the concert hall, the State Bank, the consumers' union, the house with the pediment at the
 // station, the Mayakovsky concert complex, the former real school, the blue twin tower, the ice arena. Outlines are OpenStreetMap; heights, colours and details were worked out by eye, what no photograph shows is an assumption.
 // The tools (frames, walls, windows, mouldings) come from sights.js.
-export const TOWN = [10166, 9929, 9931, 10036, 10157, 10482, 5486, 10059, 9928, 10175, 10715, 16280, 16281];
-export const TOWN_LV = new Map([[16280, [735.5, -186, 0.95]], [16281, [739.5, -201.5, 0.05]]]);   // houses on a slope stand level with the ground before their main door
+import { PROSP, PROSP_LV, createProspekt } from './prospekt.js';
+export const TOWN = [10166, 9929, 9931, 10036, 10157, 10482, 5486, 10059, 9928, 10175, 10715, 16280, 16281, ...PROSP];
+export const TOWN_LV = new Map([[16280, [735.5, -186, 0.95]], [16281, [739.5, -201.5, 0.05]], ...PROSP_LV]);   // houses on a slope stand level with the ground before their main door
 export const TOWN_OFF = new Set([9911]);   // the porch of the government, which the map keeps as a building of its own
 export function createTown(K) {
   const { L, AT, SN, C, FL, NO, WH, DK, GRN, IRON, fr, side, at, ring, each, rect, blk, band, pil, pedi, cornice, joints, wn, win, row, door, glaz, hood, balus, fence, line, face, steps, deck, lampost, loose, lvl, block, column, segm, HR, note } = K, PI = Math.PI, PL = L.plain;
@@ -263,5 +264,6 @@ export function createTown(K) {
     // the fence on granite posts along the pavement
     loose(B, () => { const F = side(B, [1303.5, -3853], [1291.5, -3772]), n = 14; for (let k = 0; k <= n; k++) { const p = F.l * k / n; if (k === 3 || k === 4) continue; F.box(p - 0.35, p + 0.35, -0.35, 0.35, -0.4, 1.75, L.granite, C(0x6f6a64)); if (k < n && k !== 2 && k !== 3) { F.box(p + 0.35, p + F.l / n - 0.35, -0.15, 0.15, -0.4, 0.45, L.granite, C(0x6f6a64)); fence(F, p + 0.35, p + F.l / n - 0.35, 0, 0.45, 1.05, IRON, 2); } } }); }
 
-  return { 10166: slow(cityHall), 9929: slow(government), 9931: slow(concert), 10157: slow(gosbank), 10036: slow(twin), 10482: slow(union), 5486: slow(stationHouse), 10059: slow(mayak), 9928: slow(realSchool), 10175: slow(memorial), 10715: slow(market), 16280: slow(evropa), 16281: slow(evropaBC) };
+  const avenue = createProspekt({ ...K, ow, pipe, roofOver, flag, panes, board, neo, gl, parts, LAMPED });
+  return { ...Object.fromEntries(Object.entries(avenue).map(([k, f]) => [k, slow(f)])), 10166: slow(cityHall), 9929: slow(government), 9931: slow(concert), 10157: slow(gosbank), 10036: slow(twin), 10482: slow(union), 5486: slow(stationHouse), 10059: slow(mayak), 9928: slow(realSchool), 10175: slow(memorial), 10715: slow(market), 16280: slow(evropa), 16281: slow(evropaBC) };
 }
