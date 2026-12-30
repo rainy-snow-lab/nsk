@@ -236,7 +236,7 @@ import { createRadio, createVoice, createMusic } from './radio.js';
 import { SAY } from './shows.js';
 import { createTalk, festive } from './talk.js';
 import { createMarket } from './market.js';
-import { SIGHTS, TREES, POSTS, TOWN_OFF, sightY } from './sights.js';
+import { SIGHTS, TREES, POSTS, TOWN_OFF, TOWN_LV, sightY } from './sights.js';
 import { createNewYear, TOWN, WHEEL, inTown, inFair, inWheel, season, walkStreet } from './newyear.js';
 import { createJobs, plural } from './jobs.js';
 import { initSurf, followSurf, rich, autoRich, surfU, SURF_FN } from './surf.js';
@@ -1187,7 +1187,7 @@ function updateSnowVol() { if (!snowVol) return; snowVol.visible = svOn && !play
 // ------------------------------------------------------------------ geometry accumulators
 // houses stand level: every point of a house is raised by (floor level - ground height here), the relief shader then adds the ground height back
 let LVB = null;
-function bLevel(b) { if (b.lv === undefined) { const o = b.outer, n = o.length / 2; let a = 1e9, c = -1e9, s = 0, m = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, k = Math.max(1, Math.round(Math.hypot(o[j * 2] - o[i * 2], o[j * 2 + 1] - o[i * 2 + 1]) / 4)); for (let q = 0; q < k; q++) { const h = terrH(o[i * 2] + (o[j * 2] - o[i * 2]) * q / k, o[i * 2 + 1] + (o[j * 2 + 1] - o[i * 2 + 1]) * q / k); a = Math.min(a, h); c = Math.max(c, h); s += h; m++; } } b.lo = a; b.lv = Math.max(s / m, c - Math.max(0.7, (c - a) * 0.4)); } return b.lv; }
+function bLevel(b) { if (b.lv === undefined) { const o = b.outer, n = o.length / 2; let a = 1e9, c = -1e9, s = 0, m = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, k = Math.max(1, Math.round(Math.hypot(o[j * 2] - o[i * 2], o[j * 2 + 1] - o[i * 2 + 1]) / 4)); for (let q = 0; q < k; q++) { const h = terrH(o[i * 2] + (o[j * 2] - o[i * 2]) * q / k, o[i * 2 + 1] + (o[j * 2 + 1] - o[i * 2 + 1]) * q / k); a = Math.min(a, h); c = Math.max(c, h); s += h; m++; } } b.lo = a; b.lv = Math.max(s / m, c - Math.max(0.7, (c - a) * 0.4)); const w = TOWN_LV.get(b.i); if (w) b.lv = terrH(w[0], w[1]) + w[2]; } return b.lv; }
 const lvOff = (b, x, z) => b ? bLevel(b) - terrH(x, z) : 0;
 class Acc {
   constructor(uv) { this.p = []; this.n = []; this.c = []; this.uv = uv ? [] : null; this.lv = []; }
