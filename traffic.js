@@ -42,8 +42,9 @@ export function createTraffic(W) {
   const zebAt = (x, z) => zebG.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)) || [];
   // no snowbank across a crossing: the way over it is dug through on both sides
   const zebGap = (x, z) => { for (const q of zebAt(x, z)) { const dx = x - q.x, dz = z - q.z; if (Math.abs(dx * q.tx + dz * q.tz) < 2.9 && Math.abs(dx * q.nx + dz * q.nz) < q.w / 2 + 6) return true; } return false; };
-  // a post must not stand on the carriageway of another street: moved outwards, or left out
-  const kerb = (x, z, nx, nz) => { for (let i = 0; i < 7; i++) { const X = x + nx * i * 0.7, Z = z + nz * i * 0.7, n = nearestEdge(X, Z, 11, e => e.cls <= 5 && !e.up && !e.dk); if (!n || n.d > n.e.w / 2 + 0.2) return solidAt(X, Z) ? null : [X, Z]; } return null; };
+  // a post must not stand on the carriageway of another street, in the way into a yard or in the middle of a footpath: moved along the kerb or outwards; for want of a better place a footpath and a yard are put up with, a carriageway never is
+  const clear = (x, z, c) => !W.wayOver(x, z, e => e.cls > c ? 0 : e.w / 2 + (e.cls <= 7 ? 0.25 : 0.1));
+  const kerb = (x, z, nx, nz) => { for (const [c, m] of [[13, 2], [7, 4], [6, 7]]) for (const s of [0, 1.6, -1.6, 3.2, -3.2]) for (let i = 0; i < m; i++) { const X = x + nx * i * 0.7 - nz * s, Z = z + nz * i * 0.7 + nx * s; if (clear(X, Z, c)) { if (solidAt(X, Z)) break; return [X, Z]; } } return null; };
   const SG = createSigns({ ...W, kerb }), onLights = [];
   // a post with the sign of the crossing stands before it on the right of either way; the opposite side reads the other sign on its back
   function crossing(n, e, only = 0, out = 0.75) { for (const k of only ? [only] : e.one ? [1] : [1, -1]) { const tx = n.tx * k, tz = n.tz * k, rx = -tz, rz = tx; for (const d of e.one ? [1, -1] : [1]) { const K = kerb(n.x + rx * d * (e.w / 2 + out) - tx * 1.9, n.z + rz * d * (e.w / 2 + out) - tz * 1.9, rx * d, rz * d); if (!K) continue; stops.push(K); SG.post(poleB, K[0], K[1], tx, tz, [SG.cross(e.cls, d)], e.one ? [] : [SG.cross(e.cls, -1)]); } } }

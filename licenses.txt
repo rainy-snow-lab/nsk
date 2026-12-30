@@ -210,6 +210,9 @@ The people, the pets, the range and what is said there are invented. The way to 
 == Landmarks ==
 The buildings of sights.js, town.js, prospekt.js, lenin.js, marks.js and the bridges of bridges.js are modelled by hand for this project. Photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Novosibirsk and the categories below it) and street photographs of Mapillary (https://www.mapillary.com) were looked at for shapes and colours, for some offices of Krasny Prospekt also the pictures of the directory https://novosibirsk.move.ru; no photograph is included or used as a texture. Heights, rear walls and small parts are estimates.
 
+== Street lamps (lamps.js) ==
+The lamps, the posts of the contact wires and the lanterns are modelled by hand for this project after photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Krasny_Avenue) that were looked at; none of them is part of the game. Where they stand is computed from the map of the streets, not taken from a survey.
+
 == The metro (station.js, stone.js, vest.js, under.js) ==
 The halls, the lobbies, the passages, the ways in and the trains are modelled by hand for this project. Photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Novosibirsk_Metro and the categories below it) and Mapillary (https://www.mapillary.com) were looked at for materials, colours and shapes; no photograph is included or used as a texture. The pictures on the walls are simplified versions drawn for the game. All textures and shaders are made by the program; sizes and what no photograph shows are estimates.
 
