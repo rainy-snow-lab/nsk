@@ -230,7 +230,7 @@ import { createVest, VD, GA } from './vest.js';
 import { createPhoto } from './photo.js';
 import { createTuner, installCull, lazyTree, mergeKids, guessLevel, CULL } from './tune.js';
 import { createTitle, createMenu, createHelp, keyTable, hintText } from './menu.js';
-import { slim, lazy, keep, gpuOnly, normals, colors, unpack } from './mem.js';
+import { slim, lazy, keep, gpuOnly, normals, colors, unpack, weld } from './mem.js';
 import { createEvents } from './events.js';
 import { createRadio, createVoice, createMusic } from './radio.js';
 import { SAY } from './shows.js';
@@ -538,10 +538,11 @@ function resize() { const w = innerWidth, h = innerHeight; if (pixNow) renderer.
 addEventListener('resize', resize); resize();
 // the graphics card dropped the page (driver restart, too many tabs, a phone short of memory): begin again from the same place, more modestly if it happens twice
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); renderer.setAnimationLoop(null); try { savePos(); } catch (er) {} const S = window.keepS, k = +(S.get('zael-lost') || 0) + 1; S.set('zael-lost', k); if (k > 1) try { localStorage.setItem('zael-q', 0); } catch (er) {} S.set('zael-back', '1'); window.oops('Видеокарта прервала игру', k > 1 ? 'Место сохранено. Графика переключена на низкое качество, чтобы это не повторялось.' : 'Так бывает, когда устройству не хватает памяти. Место сохранено, можно продолжить.', 'Продолжить', () => location.reload()); });
+const depthTex = () => { const t = new THREE.DepthTexture(innerWidth, innerHeight); t.format = THREE.DepthStencilFormat; t.type = THREE.UnsignedInt248Type; return t; };
 function initFx(msaa) { try {
   if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); if (bloom) bloom.dispose(); }
-  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: msaa, depthTexture: new THREE.DepthTexture(innerWidth, innerHeight) }));
-  composer.renderTarget2.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight);
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: msaa, stencilBuffer: true, depthTexture: depthTex() }));
+  composer.renderTarget2.depthTexture = depthTex();
   composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); composer.addPass(new RenderPass(scene, camera));
   csPass = lightPass(THREE, camera, CITY, isTouch);
   composer.addPass(csPass); stdPass = steadyPass(THREE, camera); composer.addPass(stdPass); spdPass = speedPass(THREE, camera, ShaderPass); composer.addPass(spdPass);
@@ -761,6 +762,9 @@ const SNOWBUMP = `uniform vec2 uSnowK; uniform sampler2D tSB; float snA = 1.0, s
       float gr = 1.0 - smoothstep(4.0, 11.0, d); if (gr > 0.0) { vec3 k = texture2D(tSB, (r1 * p) * 3.7 + 0.61).xyz, u = texture2D(tSB, (r2 * p + wb * 0.3) * 1.63 + 0.23).xyz; g += ((k.xy - 0.5) * r1 * 1.8 + (u.xy - 0.5) * r2 * 1.35) * gr * m; cr *= mix(1.0, (0.68 + 0.60 * k.z) * (0.76 + 0.46 * smoothstep(0.2, 0.8, u.z)), gr * m); } }   // crumbs and flakes of the surface under one's feet
 #endif
     vec3 wn = normalize((vec4(nv, 0.0) * viewMatrix).xyz); wn = snW = normalize(wn - vec3(g.x, 0.0, g.y)); nv = normalize((viewMatrix * vec4(wn, 0.0)).xyz); snA = mix(1.0, smoothstep(0.18, 0.78, a.z * 0.55 + b.z * 0.45), 0.85 * far) * cr; }`;
+// What the relief shader draws keeps its place on the screen and only gets the depth of the same plane sunk by s metres: marks and feet on it are not cut off, and what lies under it is left out before it is computed
+const SINK = s => `
+ { vec4 gt = terS((modelMatrix * vec4(position, 1.0)).xyz); vec3 gn = normalize(vec3(-gt.z, 1.0, -gt.w)); float hh = -dot((viewMatrix * vec4(gn, 0.0)).xyz, mvPosition.xyz), sL = length(mvPosition.xyz), sD = ${s}, k = 1.0 + min(sD * gn.y / max(hh, 0.6), 60.0 * sD / max(sL, 1.0)); gl_Position.z = projectionMatrix[2][2] * mvPosition.z + projectionMatrix[3][2] / k; }`;
 const snowGlow = k => `{ float ts = pow(max(dot(normalize(vWPos - cameraPosition + vec3(0.0, uTer.y, 0.0)), uSunDir), 0.0), 2.0), sk = ${k};
   reflectedLight.directDiffuse *= mix(vec3(1.0), vec3(1.0, 0.975, 0.93) * (uSnowK.x + uGlow * (0.06 + 0.9 * ts)) * (0.82 + 0.18 * snA) * snS, sk);
   vec3 sc = mix(vec3(0.67, 0.745, 0.88), vec3(0.94, 0.985, 1.05), snA); sc = mix(mix(vec3(0.60, 0.70, 0.93), vec3(1.16, 1.05, 0.93), snA), sc, smoothstep(0.35, 0.85, uGlow)) * clamp(1.0 + dot(snW.xz, vec2(0.62, -0.78)) * mix(1.4, 0.7, uGlow), 0.62, 1.7);   // the sky is never evenly bright: one side of every grain and dent gets more of it
@@ -779,9 +783,12 @@ function worldPBR(mat, set, o) {
 #ifdef LOWQ
         vec4 gA = texture2D(tA, gUv), gO = vec4(1.0, 0.8, 0.5, 1.0);
 #else
-        if (uPom > 0.5 && gDist < 20.0) { vec3 gV = normalize(gCam - vWPos); vec2 po = gV.xz / max(gV.y, 0.3) * ${o.relief} * (1.0 - smoothstep(12.0, 20.0, gDist)), u0 = gUv;
+        vec4 gA, gO; vec3 gNm;
+        if (uPom > 0.5) { if (gDist < 20.0) { vec3 gV = normalize(gCam - vWPos); vec2 po = gV.xz / max(gV.y, 0.3) * ${o.relief} * (1.0 - smoothstep(12.0, 20.0, gDist)), u0 = gUv;
           for (int i = 0; i < 3; i++) gUv = u0 - po * (1.0 - textureGrad(tO, gUv, gdx, gdy).b); }
-        vec4 gA = textureGrad(tA, gUv, gdx, gdy), gO = textureGrad(tO, gUv, gdx, gdy); gA.rgb = mix(gA.rgb, texture2D(tA, vWPos.xz * ${o.scale} * 0.283 + 0.37).rgb, 0.4);
+          gA = textureGrad(tA, gUv, gdx, gdy); gO = textureGrad(tO, gUv, gdx, gdy); gNm = textureGrad(tN, gUv, gdx, gdy).xyz; }
+        else { gA = texture2D(tA, gUv); gO = texture2D(tO, gUv); gNm = texture2D(tN, gUv).xyz; }   // without the relief the plain look-ups give the same and are quicker
+        gA.rgb = mix(gA.rgb, texture2D(tA, vWPos.xz * ${o.scale} * 0.283 + 0.37).rgb, 0.4);
 #endif
         sfu = vWPos.xz - sfO.xz; sfx = dFdx(vWPos.xz); sfy = dFdy(vWPos.xz); float sfW = 0.0, sfN1 = sfK * (1.0 - smoothstep(16.0, 36.0, gDist));
 `)
@@ -789,7 +796,7 @@ function worldPBR(mat, set, o) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(' + o.rough + ', 0.04, 1.0); if (sfR >= 0.0) roughnessFactor = mix(roughnessFactor, sfR, sfW);')
       .replace('#include <normal_fragment_maps>', `
 #ifndef LOWQ
-{ vec3 gN = textureGrad(tN, gUv, gdx, gdy).xyz * 2.0 - 1.0; gN.xy *= ${o.nStr} * (1.0 - smoothstep(70.0, 170.0, gDist)); normal = normalize((viewMatrix * vec4(slN(vec4(gN.x, gN.z, gN.y, 0.0).xyz, vWPos.xz), 0.0)).xyz); }
+{ vec3 gN = gNm * 2.0 - 1.0; gN.xy *= ${o.nStr} * (1.0 - smoothstep(70.0, 170.0, gDist)); normal = normalize((viewMatrix * vec4(slN(vec4(gN.x, gN.z, gN.y, 0.0).xyz, vWPos.xz), 0.0)).xyz); }
  if (sfW > 0.0 && gDist < 10.0) { sfH *= 1.0 - smoothstep(3.0, 10.0, gDist); normal = sfBump(normal, vViewPosition); }
 #endif
 `)
@@ -822,7 +829,9 @@ function onIce(x, z) { if (RINK && RINK.ice(x, z)) return true; if (0.6 * iceN(x
   let n = nearestEdge(x, z, 4, _isPath); if (n && n.d < n.e.w / 2) return true; n = nearestEdge(x, z, 16, _isMain); return !!n && n.d > n.e.w / 2 + 0.3 && n.d < n.e.w / 2 + 2.5; }
 // Footways and pavements (the light vertex colours) get patches of trodden ice: dark, almost flat and very smooth, so the sky, the low sun and
 // the street lamps mirror in them; crumbs of snow lie on top and frost sparkles on the packed snow around.
-const matRoad = worldPBR(new THREE.MeshStandardMaterial({ vertexColors: true, depthWrite: false, metalness: 0 }), 'road', { scale: '0.1667', relief: '0.011', nStr: '(1.05 - 0.85 * sn) * (1.0 - 0.92 * ice)',
+// Every piece of road is shaded once: the layers (kerbs over streets over yards over pavements) are drawn from the uppermost to the lowest and mark their points in the stencil, a marked point is not drawn again;
+// they come before the snow and the ground, which leave out what lies under a road. Any target the city is drawn into therefore needs a stencil
+const matRoad = worldPBR(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), 'road', { scale: '0.1667', relief: '0.011', nStr: '(1.05 - 0.85 * sn) * (1.0 - 0.92 * ice)',
   diffuse: 'float snL = dot(vColor.rgb, vec3(0.333)), sn = smoothstep(0.2, 0.55, snL); if (snL > 0.125 && snL < 0.45) sn = smoothstep(0.17, 0.30, snL + 0.20 * (vn(vWPos.xz * 0.9) - 0.5) + 0.12 * (vnw(vWPos.xz * 4.0) - 0.5)) * 0.9; float rn = vn(vWPos.xz*0.3)*0.6 + vn(vWPos.xz*0.95)*0.4; diffuseColor.rgb *= mix(gA.rgb * 3.4, vec3(0.86 + 0.2 * gA.r), sn) * (0.82 + 0.3 * rn) * (0.55 + 0.45 * gO.r);' + `
     float pedw = smoothstep(0.455, 0.5, dot(vColor.rgb, vec3(0.333))), ice = 0.0;
     if (pedw > 0.01) { float ic = 0.6 * iceN(vWPos.xz * 0.16) + 0.4 * iceN(vWPos.xz * 0.45 + 17.0) + 0.07 * (vnw(vWPos.xz * 1.7) - 0.5); ice = pedw * smoothstep(0.50, 0.58, ic);
@@ -845,7 +854,7 @@ const matRoad = worldPBR(new THREE.MeshStandardMaterial({ vertexColors: true, de
       totalEmissiveRadiance += uLampCol * lb * lb * ice * 0.55 * (0.25 + 0.6 * smoothstep(0.35, 0.95, vnw(vWPos.xz * 11.0))); }
     if (uIce > 0.5) { vec2 vd = vWPos.xz - cameraPosition.xz; float vl = length(vd), sh2 = max(ice, (1.0 - sn) * 0.30) * smoothstep(1.5, 4.0, vl) * (1.0 - smoothstep(24.0, 40.0, vl)); if (sh2 > 0.02) { float cy = clamp(cameraPosition.y, 1.0, 4.0), s0 = 0.0; vec2 wob = (vec2(vnw(vWPos.xz * 5.0), vnw(vWPos.zx * 5.0 + 7.0)) - 0.5) * 2.2;   // the lamp mirrored by the ground: look the light up where the mirrored ray meets a lamp head, over a range of heights, which draws the long streak
       for (int i = 0; i < 4; i++) { vec2 q = (vWPos.xz + vd * (2.6 + float(i) * 1.5) / cy + wob - uMaskC) / ${SV_S.toFixed(1)} + 0.5; float b = texture2D(uMask, q).b * step(abs(q.x - 0.5), 0.49) * step(abs(q.y - 0.5), 0.49); s0 += b * b * b; } totalEmissiveRadiance += uLampCol * s0 * sh2 * (0.35 + 0.65 * vnw(vWPos.xz * vec2(9.0, 9.0))) * 0.55; } }` });
-{ const base = matRoad.onBeforeCompile; matRoad.onBeforeCompile = sh => { base(sh); Object.assign(sh.uniforms, svU); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifndef LOWQ\n gl_FragColor.a = 1.0 - max(ice * 0.92, (1.0 - sn) * (0.34 + 0.40 * smoothstep(0.35, 0.65, vn(vWPos.xz * 0.21 + 5.0))));\n#endif'); sh.fragmentShader = 'uniform sampler2D uMask, tIce; uniform vec2 uMaskC; uniform vec3 uLampCol; uniform float uIce; float iceN(vec2 p){ return texture2D(tIce, (p + 0.5) / 64.0).r; }\n' + sh.fragmentShader.replace('void main() {', LAMPSNOW + ICECRACK + 'void main() {'); }; }
+{ const base = matRoad.onBeforeCompile; matRoad.onBeforeCompile = sh => { base(sh); Object.assign(sh.uniforms, svU); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + SINK('mix(0.05, 0.25, smoothstep(45.0, 60.0, sL))')); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifndef LOWQ\n gl_FragColor.a = 1.0 - max(ice * 0.92, (1.0 - sn) * (0.34 + 0.40 * smoothstep(0.35, 0.65, vn(vWPos.xz * 0.21 + 5.0))));\n#endif'); sh.fragmentShader = 'uniform sampler2D uMask, tIce; uniform vec2 uMaskC; uniform vec3 uLampCol; uniform float uIce; float iceN(vec2 p){ return texture2D(tIce, (p + 0.5) / 64.0).r; }\n' + sh.fragmentShader.replace('void main() {', LAMPSNOW + ICECRACK + 'void main() {'); }; }
 // Zebras and stop lines: worn paint in the grain of the asphalt, and packed snow over it (see traffic.js for what the vertex colours mean)
 const matZebra = worldPBR(new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'road', { scale: '0.1667', relief: '0.011', nStr: '(1.4 - 0.9 * zS)',
   diffuse: `float zS = step(0.5, vColor.b), z1 = vn(vWPos.xz * 0.8 + 3.0), z2 = vnw(vWPos.xz * 2.6), z3 = vnw(vWPos.xz * 9.0), zr = clamp(vColor.r, 0.0, 1.0);
@@ -1069,8 +1078,7 @@ const uSvHole = { value: 0 };
 // Houses, cars and people are drawn before the ground, so its costly snow is only computed where it is really seen. The coarse far grids may lie above the true relief,
 // therefore the depth of every point is that of the same plane sunk by aLo metres: feet of the houses and the roads, painted without depth, are not cut off.
 { const base = ground.material.onBeforeCompile; ground.material.onBeforeCompile = sh => { base(sh); sh.uniforms.uSvHole = uSvHole;
-    sh.vertexShader = 'attribute float aLo;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
- { vec4 gt = terS((modelMatrix * vec4(position, 1.0)).xyz); vec3 gn = normalize(vec3(-gt.z, 1.0, -gt.w)); float hh = -dot((viewMatrix * vec4(gn, 0.0)).xyz, mvPosition.xyz), k = 1.0 + min(aLo * gn.y / max(hh, 0.6), 60.0 * aLo / max(length(mvPosition.xyz), 1.0)); gl_Position.z = projectionMatrix[2][2] * mvPosition.z + projectionMatrix[3][2] / k; }`); sh.fragmentShader = 'uniform float uSvHole;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uSvHole > 0.5 && distance(vWPos.xz, cameraPosition.xz) < uSvHole) discard;'); }; }
+    sh.vertexShader = 'attribute float aLo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + SINK('aLo')); sh.fragmentShader = 'uniform float uSvHole;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uSvHole > 0.5 && distance(vWPos.xz, cameraPosition.xz) < uSvHole) discard;'); }; }
 // ---- volumetric snow: a camera-following grid displaced in the vertex shader into drifts. A top-down mask texture
 // (R = cleared roads/paths, G = trail trodden by the player and the car, B = light of street lamps) shapes and lights it.
 const svCv = document.createElement('canvas'), svTmp = document.createElement('canvas'); svCv.width = svCv.height = svTmp.width = svTmp.height = SV_N; const svG = svCv.getContext('2d'), svT = svTmp.getContext('2d');
@@ -1112,7 +1120,7 @@ const mkSnowVol = inner => { const mat = worldPBR(new THREE.MeshStandardMaterial
   const base = mat.onBeforeCompile; mat.onBeforeCompile = sh => { base(sh); Object.assign(sh.uniforms, svU); const st = inner ? '0.09' : '0.7';
     sh.vertexShader = NOISE + '\n' + SV_GLSL(inner) + '\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', `vec3 svW = (modelMatrix * vec4(position, 1.0)).xyz; float svh = svH(svW.xz); vec3 objectNormal = normalize(vec3(svh - svH(svW.xz + vec2(${st}, 0.0)), ${st}, svh - svH(svW.xz + vec2(0.0, ${st})))); vSN = objectNormal; vSM = svMask(svW.xz);`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y += svh;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y += svh;').replace('#include <project_vertex>', '#include <project_vertex>' + SINK('0.40 * max(smoothstep(0.0, 0.12, vSM.r) * smoothstep(46.0, 58.0, sL), smoothstep(56.0, 62.0, distance(svW.xz, uSvCam)))'));
     const svRipG = `
       float svRipN(vec2 q){ return vnw(q) + 0.5 * vnw(q * vec2(1.7, 2.3) + 7.3); }
       vec2 svRip(vec2 p){ vec2 w = vec2(0.82, 0.57), n = vec2(-w.y, w.x), q = vec2(dot(p, w) * 0.45, dot(p, n) * 2.1 + 1.6 * vnw(p * 0.35));   // wind-packed ripples: bent, two sizes mixed, so they never line up into regular stripes
@@ -1206,10 +1214,11 @@ class Acc {
   }
   cyl(x, y0, z, y1, r, col, n = 6) { for (let i = 0; i < n; i++) { const a1 = i * 6.2832 / n, a2 = (i + 1) * 6.2832 / n, x1 = x + Math.cos(a1) * r, z1 = z + Math.sin(a1) * r, x2 = x + Math.cos(a2) * r, z2 = z + Math.sin(a2) * r, ox = Math.cos((a1 + a2) / 2), oz = Math.sin((a1 + a2) / 2); this.tri(x1, y0, z1, x2, y0, z2, x2, y1, z2, ox, 0, oz, col); this.tri(x1, y0, z1, x2, y1, z2, x1, y1, z1, ox, 0, oz, col); } }
   geo() { const g = this.geoG(); let q; do q = g.next(); while (!q.done); return q.value; }
-  *geoG() {
+  *geoG(rev) {   // rev: the last triangle first
     if (!this.p.length) return null; const g = new THREE.BufferGeometry();
     const A = [[this.p, 3], [this.n, 3], [this.c, 3]]; if (this.uv) A.push([this.uv, 2]); let O;
     if (!this.lv.length) O = yield* terCutG(A); else { const G = A.map(() => []), H = A.map(() => []), L = this.lv; let at = 0; const cp = function* (D, a, b) { for (let u = a; u < b; u += 6000) { const v = Math.min(b, u + 6000); for (let q = 0; q < A.length; q++) { const [s, w] = A[q], o = D[q]; for (let i = u / 3 * w, e = v / 3 * w; i < e; i++) o.push(s[i]); } if (v < b) yield; } }; for (let i = 0; i < L.length; i += 2) { yield* cp(G, at, L[i]); yield* cp(H, L[i], L[i + 1]); at = L[i + 1]; if (!(i & 63)) yield; } yield* cp(G, at, this.p.length); O = G[0].length ? yield* terCutG(A.map((a, q) => [G[q], a[1]])) : G; O = O.map((a, q) => { for (const x of H[q]) a.push(x); return a; }); }   // level pieces need no cutting
+    if (rev) for (const a of O.slice(0, 3)) { for (let i = 0, j = a.length - 9; i < j; i += 9, j -= 9) for (let k = 0; k < 9; k++) { const t = a[i + k]; a[i + k] = a[j + k]; a[j + k] = t; } yield; }
     const [p, n, c, uv] = O; yield;
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); yield; g.setAttribute('normal', normals(THREE, n)); yield; g.setAttribute('color', colors(THREE, c)); yield;
     if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeBoundingSphere(); this.p = []; this.n = []; this.c = []; if (uv) this.uv = []; this.lv = []; return gpuOnly(g);
@@ -1360,7 +1369,7 @@ function buildChunk(ch) { const g = ch === job.ch ? job.g : chunkSteps(ch); whil
 const job = { ch: null, g: null };
 function* chunkSteps(ch) {
   const rnd = mulberry(ch.cx * 7919 + ch.cz * 104729);
-  const fac = [new Acc(true), new Acc(true), new Acc(true), new Acc(true)], edge = new Acc(true), house = new Acc(true), prop = new Acc(false), r1 = new Acc(false), r2 = new Acc(false), r3 = new Acc(false), r2b = new Acc(false), r3b = new Acc(false), lamps = [], shop = { p: [], n: [], uv: [] }, T = { p: [], n: [], uv: [] }, SQ = { p: [], n: [], uv: [] }, FQ = { p: [], n: [], uv: [] }, SG = [], pools = [], glows = [], aoP = [], aoC = [], parked = [];
+  const fac = [new Acc(true), new Acc(true), new Acc(true), new Acc(true)], edge = new Acc(true), house = new Acc(true), prop = new Acc(false), r1 = new Acc(false), r2 = new Acc(false), r3 = new Acc(false), r2b = new Acc(false), r3b = new Acc(false), r3m = new Acc(false), lamps = [], shop = { p: [], n: [], uv: [] }, T = { p: [], n: [], uv: [] }, SQ = { p: [], n: [], uv: [] }, FQ = { p: [], n: [], uv: [] }, SG = [], pools = [], glows = [], aoP = [], aoC = [], parked = [];
   const shopGlow = (x, z, w) => { const c = SHOP_L[hash2(x, z) * SHOP_L.length | 0]; glows.push(x + w.nx * 0.5, z + w.nz * 0.5, 2.3, 15, c[0], c[1], c[2], w.nx, w.nz, 1); };
   const pool = (x, z, r) => pools.push(x, z, r), det = new Acc(false), detG = new Acc(false);
   ch.obst = []; ch.deco = [];
@@ -1507,7 +1516,7 @@ function* chunkSteps(ch) {
         if (!solidAt(px, pz) && !solidAt(px + tx * 2.2, pz + tz * 2.2) && !solidAt(px - tx * 2.2, pz - tz * 2.2) && !inPassage(px, pz) && !LOTS.at(px, pz) && Math.hypot(px, pz) > 14 && Math.hypot(px - pcar.x, pz - pcar.z) > 6) { parked.push(px, pz, Math.atan2(tx, tz) + (rnd() < 0.5 ? Math.PI : 0), rnd() * PAL_CAR.length | 0, rnd() < 0.7 ? 1 : 0); ch.obst.push(px + tx * 1.1, pz + tz * 1.1, px, pz, px - tx * 1.1, pz - tz * 1.1); }
         s += 5.5 + (rnd() < 0.45 ? 0 : rnd() * (cls === 7 ? 45 : 90)); } }
   }
-  for (const e of ch.e) if (e.cls <= 2 && !e.one) ribbon(r3, e.pts, 0.22, 0, MARK, false); else if (e.wide) ribbon(r3, offsetPts(e.pts, -(e.w / 2 - 0.22)), 0.15, 0, MARK, false);
+  for (const e of ch.e) if (e.cls <= 2 && !e.one) ribbon(r3m, e.pts, 0.22, 0, MARK, false); else if (e.wide) ribbon(r3m, offsetPts(e.pts, -(e.w / 2 - 0.22)), 0.15, 0, MARK, false);
   const bank = new Acc(false); for (const q of heaps) heap(bank, q[0], q[1], q[2], q[3], BANK_C, rnd);
   for (const e of ch.e) { yield; const cls = e.cls, hw = e.w / 2; if (cls > 13 || e.len < 8 || trail(e)) continue;
     for (const sd of e.wide ? [1] : [-1, 1]) {
@@ -1515,9 +1524,9 @@ function* chunkSteps(ch) {
       else if (cls <= 6) { bankStrip(bank, e, sd, hw - 0.05, PROF_KERB_S, 6, -0.4, null, true); bankStrip(bank, e, sd, [hw + 2.7, hw + 5.2], PROF_BANK_S, 2.6, 0.7); }
       else if (cls === 7) bankStrip(bank, e, sd, [hw + 3.0, hw + 5.2], PROF_BANK_S, 2.6, 0.7);
       else if (e.len > 12) bankStrip(bank, e, sd, hw + 0.5, PROF_PATH, 5, 0.3); } }
-  yield; const grp = new THREE.Group(); const add = function* (acc, mat, ro) { const g = yield* acc.geoG(); if (!g) return; const m = new THREE.Mesh(g, mat); m.renderOrder = ro; m.matrixAutoUpdate = false; m.castShadow = ro === 0; m.receiveShadow = true; grp.add(m); };
-  { const g = yield* bank.geoG(); if (g) { const m = new THREE.Mesh(g, matBank); m.matrixAutoUpdate = false; m.receiveShadow = true; m.userData.near = 1; grp.add(m); } }
-  yield; for (let i = 0; i < 4; i++) { yield* add(fac[i], matFac[i], 0); yield; } yield* add(house, matHouse, 0); yield* add(prop, matProp, 0); yield; for (const [a, mt] of [[det, matProp], [detG, matBGlass]]) { const g = yield* a.geoG(); if (g) { const m = new THREE.Mesh(g, mt); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.userData.near = 1; m.userData.q1 = true; grp.add(m); } } { const g = yield* edge.geoG(); if (g) { const m = new THREE.Mesh(g, matEdge); m.renderOrder = 0.5; m.matrixAutoUpdate = false; m.receiveShadow = true; m.userData.near = 1; grp.add(m); } } yield; yield* add(r1, matRoad, 1); yield* add(r2, matRoad, 2); yield* add(r2b, matRoad, 2.5); yield* add(r3, matRoad, 3); yield* add(r3b, matRoad, 3.5);
+  yield; const grp = new THREE.Group(); const add = function* (acc, mat, ro) { const g = yield* acc.geoG(mat === matRoad); if (!g) return; yield; const m = new THREE.Mesh(weld(THREE, g), mat); m.renderOrder = ro; m.matrixAutoUpdate = false; m.castShadow = ro === 0; m.receiveShadow = true; grp.add(m); };
+  for (const [a, mt] of [[holed(bank), matBankU], [bank, matBank]]) { const g = a && (yield* a.geoG()); if (g) { yield; const m = new THREE.Mesh(weld(THREE, g), mt); m.renderOrder = 0.01; m.matrixAutoUpdate = false; m.receiveShadow = true; m.userData.near = 1; grp.add(m); } }
+  yield; for (let i = 0; i < 4; i++) { yield* add(fac[i], matFac[i], 0); yield; } yield* add(house, matHouse, 0); yield* add(prop, matProp, 0); yield; for (const [a, mt] of [[det, matProp], [detG, matBGlass]]) { const g = yield* a.geoG(); if (g) { yield; const m = new THREE.Mesh(weld(THREE, g), mt); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.userData.near = 1; m.userData.q1 = true; grp.add(m); } } { const g = yield* edge.geoG(); if (g) { const m = new THREE.Mesh(g, matEdge); m.renderOrder = 0.5; m.matrixAutoUpdate = false; m.receiveShadow = true; m.userData.near = 1; grp.add(m); } } yield; { const a = r3m, b = r3b; for (const k of ['p', 'n', 'c']) for (const x of b[k]) a[k].push(x); } yield* add(r3m, matRoad, 0.03); yield* add(r3, matRoad, 0.04); yield* add(r2b, matRoad, 0.05); yield* add(r2, matRoad, 0.06); yield* add(r1, matRoad, 0.07);
   if (SG.length) { const CW = 320, CHh = 80, rows = Math.ceil(SG.length / 3), cv = document.createElement('canvas'); const zs = isTouch ? 0.75 : 1; cv.width = CW * 3 * zs; cv.height = rows * CHh * zs; const g = cv.getContext('2d'); g.scale(zs, zs);
     for (let i = 0; i < SG.length; i++) { if (i % 3 === 0) yield; const sg = SG[i], x = (i % 3) * CW, y = (i / 3 | 0) * CHh; const so = signOut(sg); if (so > 1.6) continue; drawSign(g, x, y, CW, CHh, sg); wallQuad(SQ, sg.w, sg.a0, sg.a1, sg.y0, sg.y1, 0.22 + so, x / (CW * 3), (x + CW) / (CW * 3), 1 - (y + CHh) / (rows * CHh), 1 - y / (rows * CHh)); }
     const tex = slim(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: signEm, envMapIntensity: envS }); signMats.add(mat); renderer.initTexture(tex); yield;
@@ -3001,7 +3010,14 @@ if (due()) await breath(); {
 }
 if (due()) await breath(); const metroL = new THREE.PointLight(0xfff2dc, 0, 0, 1); scene.add(metroL);
 const UND = createUnder({ THREE, scene, geo: UG, terCut, canvasTex, fitText, names: D.names, nearestEdge, pointAt, blocked, solidWorld: solidAt, MTX, pedPose, pedStride, makeP() { const k = pedRnd(), g = makePed(k), me = g.children[0], c = pedG[k].c; if (!c.matM) c.matM = pedMatMetro(c.map); return { g, me, lit: c.mat, dim: c.matM }; } });
-for (const m of [ground.material, matSnowVol, matSnowIn, matRoad, matBank]) UND.cut(m);
+// Holes over the stairs of the metro. In the roads they are marked in the stencil before the roads are drawn; the snow throws its points away, and of the banks only those that reach into a hole
+// are drawn by a shader that can do so: a card cannot leave hidden points out so early when a shader may throw a point away
+const matBankU = matBank.clone(); { const m = matBankU; m.onBeforeCompile = matBank.onBeforeCompile; m.customProgramCacheKey = () => 'bankU'; Array.prototype.push.call(pbrMats, m); lowMats.push(m); scene.add(UND.lids(TER_GLSL, TERU)); }
+function holed(A) {   // takes the triangles that may reach into a hole out of A
+  const P = A.p, near = UG.exits.filter(x => Math.abs(x.p[0] - P[0]) + Math.abs(x.p[1] - P[2]) < 700); if (!near.length) return null; const B = new Acc(false), hit = new Uint8Array(P.length / 9); let any = false;
+  for (const x of near) { const [s0, s1, w] = x.hs; for (let i = 0; i < P.length; i += 3) { const a = P[i] - x.p[0], b = P[i + 2] - x.p[1], s = a * x.d[0] + b * x.d[1], q = b * x.d[0] - a * x.d[1]; if (s > s0 - 4 && s < s1 + 4 && Math.abs(q) < w + 4) hit[i / 9 | 0] = any = 1; } } if (!any) return null;
+  for (const k of ['p', 'n', 'c']) { const a = A[k], u = [], v = []; for (let i = 0; i < a.length; i++) (hit[i / 9 | 0] ? v : u).push(a[i]); A[k] = u; B[k] = v; } return B; }
+for (const m of [ground.material, matSnowVol, matSnowIn, matBankU]) UND.cut(m);
 const TILEM = UND.TILES.map(t => new THREE.MeshBasicMaterial({ map: t, vertexColors: true, fog: false, side: THREE.DoubleSide }));
 const VEST = createVest({ THREE, QB, HM, K, canvasTex, fitText, pedMesh, TILE: TILEM, glass: matMGlass, METRO_Y, PLAT_H, TOP: PLAT_H + STEP_N * STEP_H, L: HALL_L, clockMat, lines: (() => { const o = [], seen = new Set(); for (const R of tRoutes) if (R.t === 'subway' && !seen.has(R.ref)) { seen.add(R.ref); o.push({ st: R.st.map(q => TR.metro[q.i].name), col: /Дзерж/i.test(String(R.ref)) || R.ref == 2 ? '#2f9a4f' : '#c8202a' }); } return o; })() });
 const undOut = () => { player.uc = player.ux = null; player.uy = player.ys = 0; player.roof = false; if (player.dp) { player.dp = false; snow.visible = !player.metro; } };
@@ -3503,7 +3519,8 @@ function setQuality(i, say) {
   if (isTouch) { sun.shadow.bias = -0.0014; sun.shadow.normalBias = 0.3; }
   shR = Q.shR; shEvery = Q.shE; { const c = sun.shadow.camera; c.left = c.bottom = -shR; c.right = c.top = shR; c.updateProjectionMatrix(); }
   { const low = i === 0; for (const m of lowMats) { const has = !!(m.defines && m.defines.LOWQ); if (has !== low) { m.defines = m.defines || {}; if (low) m.defines.LOWQ = 1; else delete m.defines.LOWQ; m.needsUpdate = true; } }
-    for (const k in TXC) if (TXC[k].anisotropy !== Q.an) { TXC[k].anisotropy = Q.an; reAniso(TXC[k]); } }
+    for (const k in TXC) if (TXC[k].anisotropy !== Q.an) { TXC[k].anisotropy = Q.an; reAniso(TXC[k]); }
+    for (const [t, a] of [[surfU.tSf.value, isTouch ? 2 : Math.max(2, Q.an)], [snowBumpTex.value, isTouch ? 2 : [2, 3, 6, 6][level()]]]) if (t.anisotropy !== a) { t.anisotropy = a; reAniso(t); } }
   { const q = [84, 112, 192][qual]; svOn = true; if (svSeg !== q) svBuild(q); }
   uPom.value = Q.pom; lightsOn = Q.lights; lampL.forEach(l => { l.visible = lightsOn; }); headL.visible = lightsOn; if (csPass) { csPass.lite = !Q.cs || isTouch; csPass.enabled = !csPass.lite; }   // phone GPUs keep a coarse depth buffer: the screen-space contact shadows turn it into contour bands, so they stay off there
   fx = Q.fx && !!composer; VIEW_CH = Q.view; fogK = Q.fog; N_CARS = Q.cars; N_PEDS = Q.peds; snowK = Q.snow;

@@ -43,6 +43,10 @@ export function patchChunks(THREE) { const SC = THREE.ShaderChunk, SL = THREE.Sh
 		` + a + `
 		#endif`);
   { const k = SC.lights_fragment_begin, i = k.indexOf('directionalLight = directionalLights[ i ]'), q = 'RE_Direct( directLight,', j = k.indexOf(q, i), e = k.indexOf(';', j) + 1; SC.lights_fragment_begin = k.slice(0, j) + '\n#if UNROLLED_LOOP_INDEX == 0 || NUM_DIR_LIGHT_SHADOWS < 2\n' + k.slice(j, e) + '\n#endif\n' + k.slice(e); }
+  // a lamp or a headlight that does not reach a point costs nothing there: six of them used to be worked out for every point of the picture, by day too, when they are out
+  { let k = SC.lights_fragment_begin; const q = 'RE_Direct( directLight,'; for (const s of ['getPointLightInfo( pointLight', 'getSpotLightInfo( spotLight']) { const j = k.indexOf(q, k.indexOf(s)); if (j < 0) throw new Error('chunk lamps'); k = k.slice(0, j) + 'if ( directLight.visible ) ' + k.slice(j); } SC.lights_fragment_begin = k; }
+  // nor does the shadow of the sun where a surface looks away from it
+  rep('lights_fragment_begin', 'if (receiveShadow) { vec3 sc0', 'if (receiveShadow && dot(geometryNormal, directLight.direction) > -0.02) { vec3 sc0');
 }
 
 // ---- the light of the city after dark. Every lamp, shop window, lit sign and headlight throws its light into a plan of the streets around the camera (two of them:
