@@ -1176,7 +1176,7 @@ function updateSnowVol() { if (!snowVol) return; snowVol.visible = svOn && !play
   const c = svU.uMaskC.value, now = performance.now(); if (Math.abs(cx - c.x) > 20 || Math.abs(cz - c.y) > 20 || svNew && now - svAt > 2500 || now - svAt > 60000) { svRedraw(cx, cz); svNew = false; } else if (svDirty && (frame & 7) === 0) { svU.uMask.value.needsUpdate = true; svDirty = false; }
   svU.uLampCol.value.setRGB(1.0, 0.70, 0.43).multiplyScalar(glowOn ? cityOn() ? 0.34 : 0.9 : 0); }
 {
-  const matW = new THREE.MeshStandardMaterial({ color: 0xa4bfd6, depthWrite: false }); matW.defines = { ...matW.defines, TER_OFF: 1 };   // every body of water is level
+  const matW = new THREE.MeshStandardMaterial({ color: 0xa4bfd6, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc /* not over the paths that lead onto the ice */ }); matW.defines = { ...matW.defines, TER_OFF: 1 };   // every body of water is level
   for (const w of D.water) {
     const mk = a => { const p = dec(a, 0), v = []; for (let i = 0; i < p.length; i += 2) v.push(new THREE.Vector2(p[i], p[i + 1])); return v; };
     const sh = new THREE.Shape(mk(w[0])); for (let i = 1; i < w.length; i++) sh.holes.push(new THREE.Path(mk(w[i])));
