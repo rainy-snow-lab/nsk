@@ -292,7 +292,7 @@ uint hsh(uint a, uint f){ uint h = a * 1664525u + f * 1013904223u; h ^= h >> 15;
       const code = Math.floor(W[4]), glz = code > 47, row = glz ? 5 : code > 15 ? 7 : code, dk = 1 - Math.max(0, W[4] - code) * 2, tint = new THREE.Color(...(glz ? code > 50 ? [0.86, 0.84, 0.78] : code > 49 ? [0.72, 0.5, 0.38] : code > 48 ? [0.6, 0.92, 0.84] : [0.62, 0.82, 1] : [dk, dk, dk])), f0 = Math.floor(W[2] + 1e-4), f1 = Math.max(f0 + 1, Math.ceil(W[3] - 0.01)), mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], at = (u, v) => mix(mix(a, b, u), mix(d, c, u), v);
       for (let f = f0; f < f1; f++) { const v0 = (f + rr[2] - W[2]) / (W[3] - W[2]), v1 = Math.min(1, (f + rr[3] - W[2]) / (W[3] - W[2])), cx = row === 7 ? code - 16 : hsh(Math.round(W[5]), f) & 7, e = 2 / 256, u0 = (cx + e) / 8, u1 = (cx + 1 - e) / 8, w0 = 1 - (row + 1 - e) / 8, w1 = 1 - (row + e) / 8, A = at(rr[0], v0), E = at(rr[1], v0), G = at(rr[1], v1), D = at(rr[0], v1), n3 = [n[0] * 0.02, 0, n[2] * 0.02], sh = p => [p[0] + n3[0], p[1], p[2] + n3[2]]; Wn.quad(sh(A), sh(E), sh(G), sh(D), n, 0, tint, [u0, w0, u1, w0, u1, w1, u0, w1]);
         const l = Math.hypot(E[0] - A[0], E[2] - A[2]), hh = D[1] - A[1]; if (glz || l < 0.5 || hh < 0.8 || Math.abs(n[1]) > 0.05 || Math.abs(D[0] - A[0]) + Math.abs(D[2] - A[2]) > 0.05) continue; const t = [(E[0] - A[0]) / l, 0, (E[2] - A[2]) / l], k = Math.min(0.16, l * 0.1), low = A[1] < 0.9, cc = col.clone().multiplyScalar(1.06), o = A; box(o, t, n, -k, 0, low ? 0 : -0.02, hh + k, -0.06, 0.12, cc, 0); box(o, t, n, l, l + k, low ? 0 : -0.02, hh + k, -0.06, 0.12, cc, 0); box(o, t, n, -k - 0.05, l + k + 0.05, hh, hh + k * 1.3, -0.06, 0.18, cc, 1); if (!low) box(o, t, n, -k - 0.05, l + k + 0.05, -0.1, 0, -0.06, 0.2, ZINC, 1); } };
-    H.lm(Bw, [], H.b); yield; const G = new THREE.Group(); for (const [B, m, wn] of [[Bw, matLo, false], [Wn, matWin, true]]) { const g = B.geo(wn); if (!g) continue; const me = new THREE.Mesh(g, m); me.matrixAutoUpdate = false; me.castShadow = !wn; me.receiveShadow = true; for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(function () { this.array = null; }); G.add(me); yield; } G.matrixAutoUpdate = false; H.tris = (Bw.i.length + Wn.i.length) / 3; return G; }
+    { const it = H.lm(Bw, [], H.b); if (it && it.next) yield* it; } yield; const G = new THREE.Group(); for (const [B, m, wn] of [[Bw, matLo, false], [Wn, matWin, true]]) { const g = B.geo(wn); if (!g) continue; const me = new THREE.Mesh(g, m); me.matrixAutoUpdate = false; me.castShadow = !wn; me.receiveShadow = true; for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(function () { this.array = null; }); G.add(me); yield; } G.matrixAutoUpdate = false; H.tris = (Bw.i.length + Wn.i.length) / 3; return G; }
   function buildLo(H, Bw) { if (H.lm) { H.lm(Bw, H.ob || [], H.b); return; } const { b, s } = H, r = mulberry(b.i * 7919 + 17), { nf, fh, gh, roofY, top } = dims(s), { cols, base, parC } = paint(s), dkf = s.wt ? Math.min(0.45, (1 - C(s.wt).getHSL({}).l) * 0.6) : 0;
     for (const { i, l, x1, z1, tx, tz, nx, nz, face, bays, shop, stairs, uo, wc } of walls(H)) { const N = [nx, 0, nz], P = (d, y, of) => [x1 + tx * d + nx * of, y, z1 + tz * d + nz * of];
       const wq = (d0, d1, y0, y1, of, lay, col, W, R, o1 = of, n3 = N) => { if (y1 - y0 < 0.01) return; const q = TS[lay]; Bw.quad(P(d0, y0, of), P(d1, y0, o1), P(d1, y1, o1), P(d0, y1, of), n3, lay, col, [(uo + d0) / q, y0 / q, (uo + d1 + Math.abs(o1 - of)) / q, y0 / q, (uo + d1 + Math.abs(o1 - of)) / q, y1 / q, (uo + d0) / q, y1 / q], W, R); };
@@ -629,8 +629,8 @@ uint hsh(uint a, uint f){ uint h = a * 1664525u + f * 1013904223u; h ^= h >> 15;
     10032: { ...HI, nf: 7, gh: 4.4, c: [['plain', 0xe9ebec]], st: 'MaaM', yd: 'aGsa', en: 'a', pc: [0xe9ebec], shop: 2, fas: [0xdadde0, 0x9aa4ae], signs: ['CANALI'], bf: 2 },
     10072: st7(0xa3805c, { nf: 8, c: [['plain', 0xa3805c]], base: ['stone', 0x7a624c, 3], st: 'aaaM', pv: 0, fas: [0x6a5442, 0xb8342e], signs: ['Восточный Банк'], roof: 'flat', cor: [0x8a6c50, 1, 0.8] }),
     10182: { nf: 6, fh: 3.6, gh: 4.4, c: [['brick', 0xdab478]], base: ['tile', 0xc09a7a, 1], st: 'W', yd: 'Ws', en: 'W', shop: 1, fas: [0xb08a6c, 0xc4a02c], signs: ['Литературный магазин'], par: 1 },
-    10166: { nf: 6, fh: 3.8, gh: 4.4, c: [['stone', 0xb4b1ab]], base: ['granite', 0xa09c96, 1], st: 'a1a=', yd: 'aas', en: 'a', cor: [0xb4b1ab, 1.2, 0.9], par: 1, dep: 0.4 },
-    10482: { nf: 3, fh: 4.4, c: [['plain', 0xf0f0ec]], st: 'WWF', yd: 'Ws', en: 'W', shop: 1, fas: [0xe9e9e4, 0xc4282c, 0xe9e9e4], signs: ['KFC'], par: 1 },
+    10166: { nf: 6, fh: 4.6, gh: 6.4, par: 0, c: [['stone', 0x978b82]], st: '', shop: 0, door: 0 },
+    10482: { nf: 3, fh: 5.8, par: 0, c: [['plain', 0xa2a29b]], st: '', shop: 0, door: 0 },
     10456: { ...t9(0xcac0a8), st: 'aMMaa', pc: [0x7a5a48], shop: 1, gh: 4.2, fas: [0xe2d4a0, 0x6a655c, 0xd8d6d2], signs: ['ЯХОНТ', 'EMPORIO'], roof: 'hip', rise: 0.08, rc: 0x7a3a38 },
     10458: { nf: 5, fh: 4, c: [['stone', 0xc0b492]], base: ['stone', 0xa89c80, 1], st: 'W-', yd: 'Ws', en: 'W', cor: [0xc0b492, 1.1, 1], par: 1.2, trim: 1, dep: 0.4 },
     10470: { nf: 5, fh: 3.4, c: [['plain', 0xe9e5da]], st: 'aa', yd: 'aas', en: 'a', shop: 1, fas: [0xd8d2c4, 0xb8342e, 0x33363b], par: 0.8 },
@@ -668,7 +668,7 @@ uint hsh(uint a, uint f){ uint h = a * 1664525u + f * 1013904223u; h ^= h >> 15;
     18005: { ...BAR, nf: 3, fh: 3.4, c: [['old', 0xa39482]], roof: 'hip', rise: 0.18, trim: 1 },
     18489: { ...BAR, nf: 4, fh: 3.3, c: [['old', 0x9c9180]], roof: 'hip', rise: 0.18, st: 'aaMa' },
     17790: { nf: 5, fh: 3.4, c: [['plain', 0xc6bcc4]], st: 'aa', yd: 'aas', en: 'a', par: 0.8, base: ['stone', 0xa09a94, 1] },
-    9929: { nf: 6, fh: 3.5, c: [['tile', 0xa9adb4]], st: 'WWF', yd: 'WWs', en: 'W', canopy: 1, par: 0.8, wt: 0xc8ccd0 },
+    9929: { nf: 6, fh: 3.7, gh: 4.5, par: 0, c: [['plain', 0x8d8d8d]], st: '', shop: 0, door: 0 },
     10068: { ...t9(0xe2dccb), st: 'aMMa', pc: [0xb4b0a8], shop: 1, gh: 3.8, fas: [0x8a8a88, 0x2b4a86] },
     10074: { nf: 4, fh: 4.4, c: [['brick', 0xd8c8aa]], base: ['brick', 0xb08478, 1], st: 'W', yd: 'Ws', en: 'W', par: 0.7, signs: ['GUEVARA'], shop: 1, fas: [0xb08478] },
     10171: st7(0xa39678, { nf: 8, c: [['stone', 0xa39678]], base: ['stone', 0x857a66, 1], st: 'aaaM', pv: 0, fas: [0x857a66, 0x23262a], roof: 'flat', cor: [0x857a66, 1, 0.8] }),
@@ -839,9 +839,10 @@ uint hsh(uint a, uint f){ uint h = a * 1664525u + f * 1013904223u; h ^= h >> 15;
     10168: { nf: 4, fh: 4, par: 0, c: [['stone', 0xddd0b4]], st: '', shop: 0 },
     10165: { nf: 2, fh: 5.4, par: 0, c: [['red', 0xd58d78]], st: '', shop: 0, signY: 4.3 },
     10177: { nf: 3, fh: 4.3, par: 0, c: [['plain', 0xe9e2d2]], st: '', shop: 0 },
+    10715: { nf: 1, fh: 6.4, par: 0, c: [['plain', 0xd6d3ca]], st: '', shop: 0, door: 0 }, 10175: { nf: 1, fh: 7.2, par: 0, c: [['plain', 0x474a50]], st: '', shop: 0, door: 0 }, 9931: { nf: 4, fh: 4.4, par: 0, c: [['plain', 0xd9cfb4]], st: '', shop: 0, door: 0 }, 10036: { nf: 25, fh: 3.4, par: 0, c: [['plain', 0xb7a890]], st: '', shop: 0, door: 0 }, 5486: { nf: 6, fh: 3.6, par: 0, c: [['plain', 0x8a857c]], st: '', shop: 0, door: 0 }, 10059: { nf: 3, fh: 4.5, par: 0, c: [['plain', 0xb4b4b0]], st: '', shop: 0, door: 0 }, 9928: { nf: 3, fh: 4.7, par: 0, c: [['plain', 0x9a9a96]], st: '', shop: 0, door: 0 },
     10079: { nf: 2, fh: 3, par: 0, c: [['plain', 0xf2f1ec]], st: '', shop: 0 },
     10178: { nf: 3, fh: 4, c: [['plain', 0xe9e2d2]], st: '=a=', yd: '=a=', en: '=', par: 0.8 },
-    10157: { nf: 4, fh: 4, c: [['plain', 0xc4553f]], st: 'W', yd: 'Ws', en: 'W', par: 1.2, dep: 0.3 },
+    10157: { nf: 3, fh: 6.2, par: 0, c: [['plain', 0x8f362c]], st: '', shop: 0, door: 0 },
     10160: { nf: 4, fh: 4, gh: 4.6, c: [['plain', 0xb4b5b3]], st: 'B', yd: 'B', en: 'B', par: 1.4, base: ['plain', 0xa9aaa8, 1] },
     10169: st7(0xc2b698, { nf: 8, c: [['stone', 0xc2b698]], shop: 0, st: 'aaMa', pv: 0, base: ['stone', 0xa89c84, 1], roof: 'flat' }),
     10176: st7(0xc2b698, { nf: 7, c: [['stone', 0xc2b698]], shop: 0, st: 'aaMa', pv: 0, base: ['stone', 0xa89c84, 1] }),
@@ -997,10 +998,10 @@ uint hsh(uint a, uint f){ uint h = a * 1664525u + f * 1013904223u; h ^= h >> 15;
     const v = k % 4; return { nf: h > 6.6 ? 2 : 1, fh: h > 6.6 ? h / 2 : h, c: [[['red', 'panel', 'corr', 'sil'][v], [0xc99a8a, 0xbdbab2, pick([0x8aa0b0, 0xb9bec2, 0xc9c4b0], k2), 0xc2bdb0][v]]], st: 'B=g', yd: 'B=g', en: '=B', par: 0.5, plinth: 0x77716a, door: 0 }; }
   // ---------------------------------------------------------------- the area: a kilometre around Дуси Ковальчук 89
   Object.assign(SPEC, CITY); const areaOf = o => { let a = 0; const m = o.length / 2; for (let i = 0; i < m; i++) { const j = (i + 1) % m; a += o[i * 2] * o[j * 2 + 1] - o[j * 2] * o[i * 2 + 1]; } return Math.abs(a / 2); }, twinKey = (b, ar) => b.t + '|' + Math.round(b.h) + '|' + Math.round(ar / 90), twins = new Map(); let nTwin = 0;
-  for (const b of buildings) if (SPEC[b.i] && b.t === 1 && b.h > 6) { const k = twinKey(b, areaOf(b.outer)), l = twins.get(k); if (l) l.push(b); else twins.set(k, [b]); }
+  for (const b of buildings) if (SPEC[b.i] && SPEC[b.i].st !== '' && b.t === 1 && b.h > 6) { const k = twinKey(b, areaOf(b.outer)), l = twins.get(k); if (l) l.push(b); else twins.set(k, [b]); }
   const twinOf = (b, ar) => { let best = null, bd = 320; for (const q of twins.get(twinKey(b, ar)) || []) { const d = Math.hypot(q.x0 + q.x1 - b.x0 - b.x1, q.z0 + q.z1 - b.z0 - b.z1) / 2; if (d < bd) { bd = d; best = q; } } if (!best) return null; nTwin++; const { signs, signY, shop, ...s } = SPEC[best.i]; return s; };
   // outside the kilometre: blocks of the same storeys and about the same size close to a house seen on photographs are taken for the same series
-  const kin = []; for (const b of buildings) if (SPEC[b.i] && b.t === 1 && b.h > 6) kin.push([b, areaOf(b.outer)]);
+  const kin = []; for (const b of buildings) if (SPEC[b.i] && SPEC[b.i].st !== '' && b.t === 1 && b.h > 6) kin.push([b, areaOf(b.outer)]);
   const kinOf = (b, ar) => { if (b.t !== 1 || b.h < 8) return null; let best = null, bd = 260; for (const [q, a] of kin) { if (Math.abs(q.h0 - b.h) > 1.6 || a > ar * 1.6 || a < ar / 1.6) continue; const d = Math.hypot(q.x0 + q.x1 - b.x0 - b.x1, q.z0 + q.z1 - b.z0 - b.z1) / 2; if (d < bd) { bd = d; best = q; } } if (!best) return null; const { signs, signY, shop, fas, nf, ...s } = SPEC[best.i], a = autoSpec(b, ar); return { ...s, nf: Math.max(1, Math.round((b.h - 0.4) / (s.fh || 3))) , ...(a.shop ? { shop: 1, gh: 3.5, fas: a.fas } : {}) }; };
   for (const b of buildings) b.h0 = b.h;
   const list = [], all = buildings.slice();

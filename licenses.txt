@@ -208,7 +208,10 @@ The notes were turned into sound with FluidSynth (https://www.fluidsynth.org) an
 The people, the pets, the range and what is said there are invented. The way to a place is shown to real buildings of the map. Models, the aurora and the halo are drawn by the program.
 
 == Landmarks ==
-The buildings of sights.js, lenin.js, marks.js and the bridges of bridges.js are modelled by hand for this project. Photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Novosibirsk and the categories below it) were looked at for shapes and colours; no photograph is included or used as a texture. Heights, rear walls and small parts are estimates.
+The buildings of sights.js, town.js, lenin.js, marks.js and the bridges of bridges.js are modelled by hand for this project. Photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Novosibirsk and the categories below it) and street photographs of Mapillary (https://www.mapillary.com) were looked at for shapes and colours; no photograph is included or used as a texture. Heights, rear walls and small parts are estimates.
+
+== The metro (station.js, stone.js, vest.js, under.js) ==
+The halls, the lobbies, the passages, the ways in and the trains are modelled by hand for this project. Photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Novosibirsk_Metro and the categories below it) and Mapillary (https://www.mapillary.com) were looked at for materials, colours and shapes; no photograph is included or used as a texture. The pictures on the walls are simplified versions drawn for the game. All textures and shaders are made by the program; sizes and what no photograph shows are estimates.
 
 == The skating rink and the passers-by (rink.js, lines.js, busy.js) ==
 The place of the rink follows OpenStreetMap; its size, pavilion, lights, boards and skaters are made up for the game. All models, textures and shaders of the rink are made by the program.
