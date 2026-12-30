@@ -44,3 +44,9 @@ export function createTuner({ min = 0.6, set, crowd, lower, keep }) {
       if (ms < 18.5) { S.steps = 0; if (S.good >= 4) S.up = 0; if (S.k < Math.min(1, S.cap) && ++S.good >= 5) { S.good = 2; S.up = S.k; apply(Math.min(S.cap, S.k + 0.07)); } } else S.good = 0;
     } };
 }
+
+// A picture made of many small ones (the address plates) lies on the card for good, and only the small one that has changed is sent there with its own smaller copies: the whole of it is twenty megabytes,
+// and at the wheel that was a hitch every second. put(base canvas, texture, x, y, draw): draws a piece of w x h points; before the first upload it goes into the base canvas alone
+export function atlasPatch(THREE, renderer, w, h) { const L = []; for (let a = w, b = h; a >= 1 && b >= 1 && a % 1 === 0 && b % 1 === 0; a /= 2, b /= 2) { const c = document.createElement('canvas'); c.width = a; c.height = b; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; L.push([c, g, new THREE.CanvasTexture(c)]); } const v = new THREE.Vector2();
+  return (cv, g, t, x, y, draw) => { const [c0, g0] = L[0]; draw(g0); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c0, x, y); g.restore(); const p = renderer.properties.get(t); if (!p.__webglTexture || p.__version !== t.version) { t.generateMipmaps = true; t.needsUpdate = true; return; }
+    t.generateMipmaps = false; for (let i = 0; i < L.length; i++) { const [c, q, s] = L[i]; if (i) { q.clearRect(0, 0, c.width, c.height); q.drawImage(L[i - 1][0], 0, 0, c.width, c.height); } renderer.copyTextureToTexture(v.set(x / 2 ** i, (cv.height - y - h) / 2 ** i), s, t, i); } }; }
