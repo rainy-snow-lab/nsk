@@ -236,7 +236,7 @@ import { createRadio, createVoice, createMusic } from './radio.js';
 import { SAY } from './shows.js';
 import { createTalk, festive } from './talk.js';
 import { createMarket } from './market.js';
-import { SIGHTS, TREES, POSTS, TOWN_OFF, TOWN_LV, sightY } from './sights.js';
+import { SIGHTS, TREES, POSTS, TOWN_OFF, TOWN_LV, TOWN_GATE, sightY } from './sights.js';
 import { createNewYear, TOWN, WHEEL, inTown, inFair, inWheel, season, walkStreet } from './newyear.js';
 import { createJobs, plural } from './jobs.js';
 import { initSurf, followSurf, rich, autoRich, surfU, SURF_FN } from './surf.js';
@@ -430,11 +430,12 @@ if (due()) await breath(); for (let bi = 0; bi < D.b.length; bi++) {
 if (due()) await breath(); for (const p of D.places) if (D.caps[p[4]] === 'АЗС' && p[5] >= 0) { const b = buildings.find(q => q.i === p[5]), a = b ? Math.abs(area(b.outer)) : 0; if (b && b.t === 3 && b.outer.length <= 12 && a > 120 && a < 900 && b.x1 - b.x0 > 9 && b.z1 - b.z0 > 9) b.open = 1; }   // the canopy of a petrol station: one walks under it
 function pip(p, x, z) { let c = false; const n = p.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) { const zi = p[i * 2 + 1], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (p[j * 2] - p[i * 2]) * (z - zi) / (zj - zi) + p[i * 2]) c = !c; } return c; }
 const passages = [...D.pass.map(a => dec(a, 0)), [...zooGateP(0, 6.2), ...zooGateP(0, 0), ...zooGateP(0, -6.2)]], pGrid = new Map();
+for (const [x, z, w] of TOWN_GATE) for (const p of passages) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < 9) p.hw = w;   // a gate narrower than a drive
 passages.forEach(p => { for (let i = 0; i < p.length; i += 2) { const k = gkey(p[i], p[i + 1], BG); let l = pGrid.get(k); if (!l) pGrid.set(k, l = []); if (!l.includes(p)) l.push(p); } });
 function inPassage(x, z) {
   const gx = Math.floor(x / BG), gz = Math.floor(z / BG);
   for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) { const l = pGrid.get((gx + ix + 512) * 2048 + gz + iz + 512); if (!l) continue;
-    for (const p of l) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], az = p[i - 1], dx = p[i] - ax, dz = p[i + 1] - az, L2 = dx * dx + dz * dz || 1; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = t < -0.15 ? -0.15 : t > 1.15 ? 1.15 : t; const ex = x - ax - dx * t, ez = z - az - dz * t; if (ex * ex + ez * ez < 9) return true; } }
+    for (const p of l) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], az = p[i - 1], dx = p[i] - ax, dz = p[i + 1] - az, L2 = dx * dx + dz * dz || 1; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = t < -0.15 ? -0.15 : t > 1.15 ? 1.15 : t; const ex = x - ax - dx * t, ez = z - az - dz * t; if (ex * ex + ez * ez < (p.hw ? (p.hw + 0.1) ** 2 : 9)) return true; } }
   return false;
 }
 function solidAt(x, z) { if (UG.solid(x, z)) return true;

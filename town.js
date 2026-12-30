@@ -1,10 +1,11 @@
 // More famous houses of the centre, each after street photographs (Mapillary, Wikimedia Commons): the City Hall, the regional government, the concert hall, the State Bank, the consumers' union, the house with the pediment at the
 // station, the Mayakovsky concert complex, the former real school, the blue twin tower, the ice arena. Outlines are OpenStreetMap; heights, colours and details were worked out by eye, what no photograph shows is an assumption.
 // The tools (frames, walls, windows, mouldings) come from sights.js.
-import { PROSP, PROSP_LV, createProspekt } from './prospekt.js';
+import { PROSP, PROSP_LV, PROSP_ARCH, PROSP_GATE, createProspekt } from './prospekt.js';
 export const TOWN = [10166, 9929, 9931, 10036, 10157, 10482, 5486, 10059, 9928, 10175, 10715, 16280, 16281, ...PROSP];
 export const TOWN_LV = new Map([[16280, [735.5, -186, 0.95]], [16281, [739.5, -201.5, 0.05]], ...PROSP_LV]);   // houses on a slope stand level with the ground before their main door
 export const TOWN_OFF = new Set([9911]);   // the porch of the government, which the map keeps as a building of its own
+export const TOWN_ARCH = new Set([5486, 9929, ...PROSP_ARCH]), TOWN_GATE = [[1359.1, 3798.6, 0], ...PROSP_GATE];   // 0: a way between the columns of the round end, nothing to cut
 export function createTown(K) {
   const { L, AT, SN, C, FL, NO, WH, DK, GRN, IRON, fr, side, at, ring, each, rect, blk, band, pil, pedi, cornice, joints, wn, win, row, door, glaz, hood, balus, fence, line, face, steps, deck, lampost, loose, lvl, block, column, segm, HR, note } = K, PI = Math.PI, PL = L.plain;
   const PANE = 49.1, OAK = C(0xb4652a);

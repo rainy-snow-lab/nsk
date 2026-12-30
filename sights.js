@@ -1,7 +1,7 @@
 // Sights of the city album that no series of houses can stand for: the cathedrals, the theatres, the museums and the famous houses of Krasny Prospekt.
 import { lampPost } from './fx.js';
-import { createTown, TOWN, TOWN_OFF, TOWN_LV } from './town.js';
-export { TOWN_OFF, TOWN_LV };
+import { createTown, TOWN, TOWN_OFF, TOWN_LV, TOWN_ARCH, TOWN_GATE } from './town.js';
+export { TOWN_OFF, TOWN_LV, TOWN_ARCH, TOWN_GATE };
 // Outlines are OpenStreetMap; heights, colours and details were worked out by eye from photographs on Wikimedia Commons, so they are approximate. What no photograph shows (back walls, some of the gates) is an assumption.
 export const SIGHTS = [9948, 9949, 9944, 15337, 10200, 5689, 10138, 10133, 9933, 10032, 9921, 9917, 67560, 66363, 10177, 10079, 10950, ...TOWN];   // these also have a close model
 // squares before the entrances, swept of snow: a front from A to Z in map coordinates, then p0, p1 along it and q0, q1 across (q < 0: out of the house)
