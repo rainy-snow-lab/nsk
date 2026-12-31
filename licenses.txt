@@ -213,6 +213,9 @@ The buildings of sights.js, town.js, prospekt.js, lenin.js, marks.js and the bri
 == Street lamps (lamps.js) ==
 The lamps, the posts of the contact wires and the lanterns are modelled by hand for this project after photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Krasny_Avenue) that were looked at; none of them is part of the game. Where they stand is computed from the map of the streets, not taken from a survey.
 
+== Fences and entrances (fences.js, porch.js) ==
+All models are made by hand and all pictures are drawn by the program. Street photographs of Mapillary (https://www.mapillary.com) and Wikimedia Commons were looked at for the kinds of fences, railings and barriers and for the streets where some of them stand; no photograph is included or used as a texture. Part of the fences follows OpenStreetMap; the places and materials of the others, and the number plates of the entrances, are worked out by the program and are not taken from a survey.
+
 == The metro (station.js, stone.js, vest.js, under.js) ==
 The halls, the lobbies, the passages, the ways in and the trains are modelled by hand for this project. Photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Novosibirsk_Metro and the categories below it) and Mapillary (https://www.mapillary.com) were looked at for materials, colours and shapes; no photograph is included or used as a texture. The pictures on the walls are simplified versions drawn for the game. All textures and shaders are made by the program; sizes and what no photograph shows are estimates.
 

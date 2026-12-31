@@ -3,7 +3,7 @@
 // carry the brackets of the contact wires; concrete posts with a bent pipe in the side streets; silver posts with a faceted black lantern on the boulevards. Where each one stands is worked out
 // here from the map of the streets, no list of the real posts was used.
 // The rule for the place: beside the kerb of its own street, and off every other carriageway, drive, footpath, rail, crossing, car park, house and tree. If there is no such place near, there is no lamp.
-import { weld } from './mem.js';
+import { shaper } from './pool.js';
 import { rich } from './surf.js';
 
 const STEP = [38, 38, 34, 34, 40, 0, 0, 0, 24], LAT = [[0.7, 1.1], [1.7, 2.4], [3.2, 4.4]], DS = [0, 2, -2, 4, -4, 7, -7, 10, -10, 13, -13];
@@ -13,26 +13,7 @@ const OWN = [[1475, 2170, 190], [1060, 3030, 135], [2260, 5600, 430]];
 const NP = 11;
 
 function shapes(THREE, small) {
-  const C = h => new THREE.Color(h), PI = Math.PI, STEEL = C(0x8f979c), STEEL2 = C(0x7b8388), DARK = C(0x23272a), CONC = C(0xa09d95), SNOW = C(0xf4f7fb), SILV = C(0xb9bfc3), INS = C(0x5a3a2c), LED = { r: 2, g: 1, b: 1 }, SOD = { r: 3, g: 1, b: 1 };
-  class Shape { constructor() { this.p = []; this.n = []; this.c = []; this.m = null; }
-    v(q, n, c) { const m = this.m; if (m) { const [cs, sn, x, y] = m; q = [x + q[0] * cs - q[1] * sn, y + q[0] * sn + q[1] * cs, q[2]]; n = [n[0] * cs - n[1] * sn, n[0] * sn + n[1] * cs, n[2]]; } this.p.push(q[0], q[1], q[2]); this.n.push(n[0], n[1], n[2]); this.c.push(c.r, c.g, c.b); }
-    at(x, y, a, f) { this.m = [Math.cos(a), Math.sin(a), x, y]; f(); this.m = null; return this; }   // f in a frame turned by a in the plane of the arm
-    tri(a, b, c, col, na, nb, nc) { if (!na) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) || 1; na = nb = nc = n.map(v => v / l); } this.v(a, na, col); this.v(b, nb, col); this.v(c, nc, col); }
-    quad(a, b, c, d, col, n) { this.tri(a, b, c, col, n && n[0], n && n[1], n && n[2]); this.tri(a, c, d, col, n && n[0], n && n[2], n && n[3]); return this; }
-    // a round bar along a line in the plane z = 0; R: a radius for every point
-    tube(L, R, n, col, z = 0, cap = true) { const k = L.length, ring = L.map(([x, y], i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(k - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l, o = []; for (let j = 0; j <= n; j++) { const t = j / n * 2 * PI, c = Math.cos(t), s = Math.sin(t); o.push([[x + nx * c * R[i], y + ny * c * R[i], z + s * R[i]], [nx * c, ny * c, s]]); } return o; });
-      for (let i = 1; i < k; i++) for (let j = 0; j < n; j++) { const a = ring[i - 1][j], b = ring[i - 1][j + 1], c = ring[i][j + 1], d = ring[i][j]; this.quad(a[0], b[0], c[0], d[0], col, [a[1], b[1], c[1], d[1]]); }
-      if (cap) { const e = ring[k - 1], q = L[k - 1], p = L[k - 2], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, m = [(q[0] - p[0]) / l, (q[1] - p[1]) / l, 0]; for (let j = 1; j < n - 1; j++) this.tri(e[0][0], e[j][0], e[j + 1][0], col, m, m, m); } return this; }
-    // outlines [x, z] one over another; y and the size of each: [y, size along x, size along z, x of the middle]
-    loft(O, S, col, top = true, bot = false) { const n = O.length, at = ([y, a, b = a, o = 0], i) => [o + O[i % n][0] * a, y, O[i % n][1] * b]; for (let k = 1; k < S.length; k++) for (let i = 0; i < n; i++) this.quad(at(S[k - 1], i + 1), at(S[k - 1], i), at(S[k], i), at(S[k], i + 1), col); const e = S[S.length - 1]; for (let i = 1; i < n - 1; i++) { if (top) this.tri(at(e, i + 1), at(e, i), at(e, 0), col); if (bot) this.tri(at(S[0], 0), at(S[0], i), at(S[0], i + 1), col); } return this; }
-    box(x, y, z, w, h, d, col) { return this.loft([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], [[y - h / 2, 1], [y + h / 2, 1]], col, true, true).shift(x, z, 36); }
-    shift(x, z, n) { for (let i = this.p.length - n * 3; i < this.p.length; i += 3) { if (this.m) { this.p[i] += x * this.m[0]; this.p[i + 1] += x * this.m[1]; } else this.p[i] += x; this.p[i + 2] += z; } return this; }
-    geo() { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', this.p], ['normal', this.n], ['color', this.c]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), 3)); const w = weld(THREE, g); w.computeBoundingSphere(); return w; } }
-  const circle = (n, r = 1) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * 2 * PI) * r, Math.sin(i / n * 2 * PI) * r]);
-  // a heap of snow round the foot, a little uneven
-  const heap = (S, r) => { const n = 18, L = [[-0.12, 1.05], [0.03, 0.93], [0.09, 0.76], [0.14, 0.54], [0.17, 0.36], [0.185, 0.2]], P = (k, i) => { const a = i / n * 2 * PI, q = 1 + 0.12 * Math.sin(a * 2 + 1) + 0.07 * Math.sin(a * 5 + 2), [y, w] = L[k]; return [Math.cos(a) * r * w * q, y + (k > 1 ? 0.02 * Math.sin(a * 3) : 0), Math.sin(a) * r * w * q]; }, N = (k, i) => { const a = P(Math.max(0, k - 1), i), b = P(Math.min(L.length - 1, k + 1), i), c = P(k, i - 1), d = P(k, i + 1), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = (Math.hypot(...m) || 1) * (m[1] < 0 ? -1 : 1); return m.map(v => v / l); };
-    for (let k = 1; k < L.length; k++) for (let i = 0; i < n; i++) S.quad(P(k - 1, i + 1), P(k - 1, i), P(k, i), P(k, i + 1), SNOW, [N(k - 1, i + 1), N(k - 1, i), N(k, i), N(k, i + 1)]); };
-  const bez = (a, b, c, d, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [0, 1].map(k => a[k] * u ** 3 + 3 * b[k] * u * u * t + 3 * c[k] * u * t * t + d[k] * t ** 3); });
+  const { Shape, circle, heap, bez } = shaper(THREE), C = h => new THREE.Color(h), PI = Math.PI, STEEL = C(0x8f979c), STEEL2 = C(0x7b8388), DARK = C(0x23272a), CONC = C(0xa09d95), SNOW = C(0xf4f7fb), SILV = C(0xb9bfc3), INS = C(0x5a3a2c), LED = { r: 2, g: 1, b: 1 }, SOD = { r: 3, g: 1, b: 1 };
   // ---- heads: the socket at the origin, the head along +x, the light goes down
   const LO = [[0, -0.075], [0.06, -0.1], [0.4, -0.135], [0.56, -0.13], [0.64, -0.085], [0.67, 0], [0.64, 0.085], [0.56, 0.13], [0.4, 0.135], [0.06, 0.1], [0, 0.075]].map(([x, z]) => [x - 0.33, z]);
   function flat(S) { S.tube([[-0.16, 0], [0.05, 0]], [0.04, 0.04], 10, STEEL2); S.loft(LO, [[-0.032, 0.95, 0.95, 0.33], [-0.012, 1, 1, 0.33], [0.016, 1, 1, 0.33], [0.044, 0.92, 0.84, 0.33]], STEEL); S.loft(LO, [[-0.034, 0.95, 0.95, 0.33], [-0.0335, 0.95, 0.95, 0.33]], DARK, false, true);
