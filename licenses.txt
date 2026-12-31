@@ -191,6 +191,7 @@ https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contrib
 
 == Road signs (signs.js, signs.json) ==
 signs.json - kind, position and direction of about 500 road signs, taken from Mapillary map features (https://www.mapillary.com), (c) Mapillary contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changed: filtered, duplicates removed, coordinates converted to metres. The file is shared under the same licence.
+street.json - positions of about 1,550 posts, billboards and electricians' boxes, taken from Mapillary map features (https://www.mapillary.com), (c) Mapillary contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changed: filtered, repeated finds merged, rounded; the game moves each object to the nearest place off the road. The file stays under the same licence.
 The game moves these signs to the nearest kerb. All other signs follow from the street map by the rules of GOST R 52289 and may differ from the real ones. The pictures are drawn by the program after GOST R 52290.
 
 == Voices ==
@@ -212,6 +213,9 @@ The buildings of sights.js, town.js, prospekt.js, lenin.js, marks.js and the bri
 
 == Street lamps (lamps.js) ==
 The lamps, the posts of the contact wires and the lanterns are modelled by hand for this project after photographs on Wikimedia Commons (https://commons.wikimedia.org/wiki/Category:Krasny_Avenue) that were looked at; none of them is part of the game. Where they stand is computed from the map of the streets, not taken from a survey.
+
+== Wires, billboards, yards and building sites (lamps.js, adverts.js, yards.js, sites.js) ==
+Models, posters, signs and paint on the walls are made for this project; the firms, goods, telephone numbers and houses on them are invented. Street photographs of Mapillary were looked at for shapes; none is included or used as a texture. Where manholes, heating mains, transformer houses and building sites are is worked out by the program and is not a survey.
 
 == Fences and entrances (fences.js, porch.js) ==
 All models are made by hand and all pictures are drawn by the program. Street photographs of Mapillary (https://www.mapillary.com) and Wikimedia Commons were looked at for the kinds of fences, railings and barriers and for the streets where some of them stand; no photograph is included or used as a texture. Part of the fences follows OpenStreetMap; the places and materials of the others, and the number plates of the entrances, are worked out by the program and are not taken from a survey.

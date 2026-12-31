@@ -4,6 +4,7 @@
 // The map knows only some of the fences; the others are worked out from the houses and the streets, so where exactly one stands and what it is made of is a guess that suits the place.
 import { shaper, pools, tinted } from './pool.js';
 import { rich } from './surf.js';
+import { SW, SD } from './sites.js';
 
 const PL = 2.5;   // length of a panel
 // kinds: height, how far the solid model is drawn (beyond it a picture on a flat panel), whether the picture stays when the posts are drawn (nets)
@@ -83,7 +84,7 @@ function pictures(THREE) {
 
 // ---------------------------------------------------------------- where they stand
 export function createFences(W) {
-  const { THREE, scene, mats, uA2C, bldgs, nearestEdge, pointAt, wayOver, solidAt, LOTS, ovAt, inPassage, pad, stopZone, zebGap, zebs, rails, inFair, busy, fenceParts, wallAdd, hash2, names, shops, small } = W, h01 = (a, b) => hash2(a * 1.37 + 0.71, b * 2.11 + 3.3), pick = (L, h) => L[Math.min(L.length - 1, h * L.length | 0)];
+  const { THREE, scene, mats, uA2C, bldgs, nearestEdge, pointAt, wayOver, solidAt, LOTS, ovAt, inPassage, pad, stopZone, zebGap, zebs, rails, inFair, busy, fenceParts, wallAdd, hash2, names, shops, sites, small } = W, h01 = (a, b) => hash2(a * 1.37 + 0.71, b * 2.11 + 3.3), pick = (L, h) => L[Math.min(L.length - 1, h * L.length | 0)];
   const FG = new Map(), fk = (x, z) => Math.floor(x / 4) * 65536 + Math.floor(z / 4);
   // the same line is not fenced twice
   const twin = (x, z, tx, tz) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const l = FG.get(fk(x + a * 4, z + b * 4)); if (l) for (let i = 0; i < l.length; i += 4) { const dx = l[i] - x, dz = l[i + 1] - z, c = Math.abs(l[i + 2] * tx + l[i + 3] * tz); if (c > 0.8 && Math.abs(dz * tx - dx * tz) < 1.3 && Math.abs(dx * tx + dz * tz) < 2) return true; } } return false; };
@@ -141,10 +142,15 @@ export function createFences(W) {
   // ---- low rails round the strips of lawn under the windows, between one entrance and the next
   function lawns(b) { const E = b.hd && b.hd.ent; if (b.t !== 1 || !E || E.length < 2 || h01(b.i, 13) > 0.62) return; const tint = pick(LAWNC, h01(b.i, 14)), G = new Map(); for (const [x, z, nx, nz] of E) { const o = Math.round((x * nx + z * nz) * 2) + ',' + Math.round(nx * 20) + ',' + Math.round(nz * 20); (G.get(o) || G.set(o, []).get(o)).push([-x * nz + z * nx, x, z, nx, nz]); }
     for (const L of G.values()) { L.sort((p, q) => p[0] - q[0]); for (let i = 1; i < L.length; i++) { const [a, x, z, nx, nz] = L[i - 1], g = L[i][0] - a; if (g < 14 || g > 42) continue; const P = (u, v) => [x - nz * u + nx * v, z + nx * u + nz * v], u0 = 4.6, u1 = g - 4.6, v = 3.3; row([P(u0, 0.4), P(u0, v), P(u1, v), P(u1, 0.4)], K.lawn, { tint, m: [0.9, 0.3, 0.25] }); } } }
+  // a building site: a blue sheet all round, the gate towards the street
+  function site(q) { const R = [[-SW, -SD], [SW, -SD], [SW, SD], [-SW, SD]].map(p => q.at(...p)), M = i => { const a = R[i], b = R[(i + 1) % 4]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, n = nearestEdge(q.x, q.z, 150, e => e.cls <= 7), g = n ? [0, 1, 2, 3].sort((a, b) => Math.hypot(M(a)[0] - n.x, M(a)[1] - n.z) - Math.hypot(M(b)[0] - n.x, M(b)[1] - n.z))[0] : 2, opt = { tint: 0x1f4a80, sy: 1.08, m: [0.8, 0.2, 0.1], min: 1 };
+    for (let i = 0; i < 4; i++) { const a = R[i], b = R[(i + 1) % 4]; if (i !== g) { row([a, b], K.prof, opt); continue; } const l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, s = l * 0.62, P = d => [a[0] + tx * d, a[1] + tz * d]; row([a, P(s)], K.prof, opt); single(K.gate, ...P(s), tx, tz, 1.08, 0x1f4a80); row([P(s + 3.4), b], K.prof, opt); const m = M(i), k = (m[0] - q.x) * -tz + (m[1] - q.z) * tx > 0 ? 1 : -1, [x, z] = P(s - 3.4); q.board = [x - tz * k * 0.09, z + tx * k * 0.09, Math.atan2(-tz * k, tx * k)]; } }
   // what the map itself says
   function mapped(r) { const P = fenceParts(r); if (!P.length) return; const cx = P[0][0], cz = P[0][1], i = Math.round(cx * 7 + cz), sch = [...bldgs(cx, cz, 60)].some(b => b.t === 5 || b.t === 6), h = h01(i, 15), k = sch ? h < 0.55 ? K.rods : K.net3d : h < 0.34 ? K.rods : h < 0.62 ? K.net3d : h < 0.84 ? K.prof : K.po2, tint = k === K.rods ? pick([0x23292c, 0xa9aeb0, 0x2f6a50], h01(i, 16)) : k === K.net3d ? 0x1f6a45 : k === K.prof ? pick(PAINT, h01(i, 16)) : 0xb4b1a8;
     P.forEach((a, j) => { const [ax, az, bx, bz] = a, n = P[j + 1], l = Math.hypot(bx - ax, bz - az) || 1; if (stopZone((ax + bx) / 2, (az + bz) / 2) || open(ax, az, bx, bz) || [0.04, 0.5, 0.96].some(f => { const x = ax + (bx - ax) * f, z = az + (bz - az) * f; return solidAt(x, z) || !!wayOver(x, z, e => e.cls <= 7 ? e.w / 2 + 0.15 : 0); })) return; panel(k, ax, az, bx, bz, 1, tint, !n || Math.hypot(n[0] - bx, n[1] - bz) > 0.1); wallAdd(ax, az, bx, bz); const g = fk((ax + bx) / 2, (az + bz) / 2), f = FG.get(g), q = [(ax + bx) / 2, (az + bz) / 2, (bx - ax) / l, (bz - az) / l]; f ? f.push(...q) : FG.set(g, q); }); }
-  function* plan(ch) { if (ch.fn) return; const o = []; const go = function* (f, L) { for (const q of L) { out = o; f(q); yield; } }; yield* go(mapped, ch.fence); yield* go(grounds, ch.b); yield* go(streets, ch.e); yield* go(lots, ch.e); yield* go(yardWall, ch.b); yield* go(lawns, ch.b); out = null; ch.fn = Float64Array.from(o); }
+  // a lane between private houses: three of them or more look at it
+  const hamlet = e => { const S = new Set(); for (let s = 0; s < e.len + 30; s += 40) { const q = pointAt(e, Math.min(s, e.len)); for (const b of bldgs(q.x, q.z, 40)) { if (!isHouse(b)) continue; const f = front(b); if (f && f.e === e) S.add(b); } if (S.size > 2) return true; } return S.size > 1 && e.len < 70; };
+  function* plan(ch) { if (ch.fn) return; const o = []; const go = function* (f, L) { for (const q of L) { out = o; f(q); yield; } }; yield* go(site, sites.filter(q => Math.floor(q.x / 250) + 64 === ch.cx && Math.floor(q.z / 250) + 64 === ch.cz)); yield* go(mapped, ch.fence); yield* go(grounds, ch.b); yield* go(streets, ch.e); yield* go(lots, ch.e); yield* go(yardWall, ch.b); yield* go(lawns, ch.b); out = null; ch.fn = Float64Array.from(o); }
   // ---------------------------------------------------------------- the pictures of a block, one mesh
   const uR = { value: new THREE.Vector4(1e9, 1e9, 1, 0) }, tex = pictures(THREE), mF = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72, metalness: 0.05, alphaToCoverage: true }); mats.push(mF);
   mF.onBeforeCompile = sh => { sh.uniforms.tFn = { value: tex }; sh.uniforms.uFn = uR; sh.uniforms.uA2C = uA2C; sh.vertexShader = 'attribute vec4 aF; attribute vec3 aG; uniform vec4 uFn; varying vec3 vFn;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vFn = aF.xyz; if (distance(aG.xy, uFn.xy) < aG.z * uFn.z) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
@@ -160,5 +166,5 @@ export function createFences(W) {
   let ver = 0, was = -1, ax = 1e9, az = 1e9, wq = -1;
   function update(x, z, blocks, q, hide) { if (hide) { if (was !== -2) { was = -2; PO.hide(); } return; } if (was === ver && wq === q && Math.abs(x - ax) + Math.abs(z - az) < 3) return; was = ver; wq = q; ax = x; az = z; const s = [0.45, 0.8, 1][q]; uR.value.set(x, z, s, 0); PO.begin();
     for (const ch of blocks) { const F = ch.fn; if (!F || !ch.built) continue; for (let i = 0; i < F.length; i += 8) { const X = F[i + 1], Z = F[i + 2]; if (Math.abs(X - x) > 54 || Math.abs(Z - z) > 54) continue; const k = F[i], a = F[i + 3], L = F[i + 4] * len(k), c = Math.cos(a), n = Math.sin(a), d = Math.hypot(X + c * L / 2 - x, Z - n * L / 2 - z); if (d >= RN[k] * s) continue; PO.put(pG[k], X, 0, Z, a, F[i + 4], F[i + 5], F[i + 6]); if (pP[k] !== undefined) { PO.put(pP[k], X, 0, Z, a, 1, F[i + 5], F[i + 6]); if (F[i + 7]) PO.put(pP[k], X + c * L, 0, Z - n * L, a, 1, F[i + 5], F[i + 6]); } } } PO.end(); }
-  return { plan, mesh, update, bad, open, K, touch() { ver++; }, pools: PO, tex, mF };
+  return { plan, mesh, update, bad, open, hamlet, K, touch() { ver++; }, pools: PO, tex, mF };
 }
