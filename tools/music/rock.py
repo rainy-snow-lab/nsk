@@ -129,7 +129,7 @@ def transsib():
     S.n('ba',t,3,28,104);S.n('dr',t,1,49,112);S.n('dr',t,1,36,112); t+=3; build(S,S.T(t)+1.2,(1.2,.012,6000),.5,'rock',fade=1.4,loud=-14.5)
 def korob():   # surf
     S=Song('korob',168,16); band(S,1,3.5,4.5,ld=-16.5,tone=6500,bassg=1.5,gl=-21); S.P['ld']['fx']=lambda x:trem(crunch(x,2.6),8.4,.25,False); S.P['ld']['rev']=.55; S.P['gl']['rev']=.4;S.P['gr']['rev']=.4; S.part('tb',syn=machine('80','tight'),lv=-29,rev=.2)
-    A=prog('E|Am|E7|Am|Dm|C|E7|Am'.replace('E|Am|E7|Am','Am|Am|E7|Am')); MA='E5:1 B4:.5 C5:.5 D5:1 C5:.5 B4:.5 A4:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1.5 C5:.5 D5:1 E5:1 C5:1 A4:1 A4:2'; MB='r:.5 D5:1 F5:.5 A5:1 G5:.5 F5:.5 E5:1.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1 B4:.5 C5:.5 D5:1 E5:1 C5:1 A4:1 A4:2'
+    A=prog('E7|Am|E7|Am|Dm|C|E7|Am'); MA='E5:1 B4:.5 C5:.5 D5:1 C5:.5 B4:.5 A4:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1.5 C5:.5 D5:1 E5:1 C5:1 A4:1 A4:2'; MB='r:.5 D5:1 F5:.5 A5:1 G5:.5 F5:.5 E5:1.5 C5:.5 E5:1 D5:.5 C5:.5 B4:1 B4:.5 C5:.5 D5:1 E5:1 C5:1 A4:1 A4:2'
     SR_={36:'X...x...X.x.....',38:'....X..x....X...',51:'x.x.x.x.x.x.x.x.'}; SB={36:'X...x...X.x.....',38:'....X.X.....X...',42:'x.x.x.x.x.x.x.x.'}
     def pick(t,txt,v=96,tr=-12):   # every note picked twice as fast as it is written
         L,n=parse(txt,tr)

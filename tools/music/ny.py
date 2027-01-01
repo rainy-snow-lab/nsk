@@ -23,7 +23,7 @@ def jingle():   # a big band
     t+=5; fin(S,t)
 def yolka():   # «В лесу родилась ёлочка»
     S=Song('yolka',126,62); S.part('ce',8,lv=-19,rev=.35,pan=-.15); S.part('mb',10,lv=-22,rev=.4,pan=.2); S.part('fl',73,lv=-19.5,rev=.3,pan=.2); S.part('pz',45,lv=-21,rev=.3,pan=.1); S.part('st',48,lv=-21.5,rev=.35); S.part('v1',48,20,lv=-19,rev=.35,pan=-.3); S.part('hn',60,lv=-22,rev=.3,pan=-.2); S.part('bn',21,8,lv=-20,rev=.18,pan=.15); S.part('ba',32,lv=-19.5,rev=.06); S.part('gt',25,lv=-23,rev=.15,pan=.35); S.part('sb',syn=sleigh(),lv=-28,rev=.2,pan=.3); S.part('dr',kit=0,lv=-21.5,rev=.12); S.part('tp',56,lv=-20,rev=.25); S.part('ch',52,lv=-22,rev=.45); S.part('gl',9,lv=-26,rev=.35)
-    P=prog('C|C|G7|C|F|C|G7|C'); M='E5:1 E5:1 D5:1 E5:1 C5:1 G4:1 G4:1 G4:1 E5:1 E5:1 F5:1 D5:1 G5:3 G4:1 A4:1 A4:1 F5:1 E5:1 D5:1 C5:1 G4:1 G4:1 E5:1 E5:1 D5:1 E5:1 C5:3 G4:1'; ML=M[:-4]+'r:1'
+    P=prog('C|C|C G7|C|F|G7 C|C G7|C'); M='E5:1 E5:1 D5:1 E5:1 C5:1 G4:1 G4:1 G4:1 E5:1 E5:1 F5:1 D5:1 G5:3 G4:1 A4:1 A4:1 F5:1 E5:1 D5:1 C5:1 G4:1 G4:1 E5:1 E5:1 D5:1 E5:1 C5:3 G4:1'; ML=M[:-4]+'r:1'
     D_={36:'X.......X.x.....',38:'....X.......X...',42:'x.x.x.x.x.x.x.x.'}
     def acc(t,P,v=80,dr=True,st='tres'): bass(S,'ba',t,P,'two',38,v+6); stab(S,'gt',t,P,V(55,71,4),'x...x.x.x...x.x.',v*.85,d=.3,roll=.012); bells(S,t,plen(P),88,True); dr and drums(S,'dr',t,int(plen(P)/4),D_,v,FILLS,crash=False)
     arp(S,'mb',0,prog('C|F|G7|C'),72,96,'02132413',.5,70); S.mel('ce',12,'r:3 G5:1',80); bells(S,8,8,70); t=16
