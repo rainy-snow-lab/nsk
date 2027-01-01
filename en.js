@@ -3395,5 +3395,8 @@ export const EN = {
 "Вы слушаете «Ёлка».":"You are listening to «Fir Tree».",
 "📻 Вы слушаете «Ёлка».":"📻 You are listening to «Fir Tree».",
 "Записи птиц, собак, поезда и самолёта: ESC-50 / Freesound (CC0). Голоса синтезированы программами Silero и Kokoro, настоящие люди не говорят. Музыка радио записана для игры, классика взята из нот проекта":"Recordings of birds, dogs, a train and a plane: ESC-50 / Freesound (CC0). The voices are synthesised by Silero and Kokoro, no real people are speaking. The music of the radio was recorded for the game, the classical pieces come from the scores of",
-"(общественное достояние). Движок: three.js (MIT).":"(public domain). Engine: three.js (MIT)."
+"(общественное достояние). Движок: three.js (MIT).":"(public domain). Engine: three.js (MIT).",
+"Починить машину":"Mend the car",
+"Ремонт около {}, автосервисы на карте":"The repair is about {}, car services on the map",
+"ремонт машины":"car repairs"
 };

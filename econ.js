@@ -13,6 +13,7 @@ const REP = { 8: 0.7, 12: 0.7, 10: 0.8, 1: 0.9, 0: 0.9, 9: 0.9, 13: 0.9, 4: 1.1,
 export function repair(D) { if (!D || !D.hits.length) return { sum: 0, L: [] }; const k = REP[D.v] || 1; let m = 0, s = 0; for (const q of D.hits) if (q.k === 's') s += 80; else m += 130 + q.d * 2600; const n = a => a.reduce((x, v) => x + (v ? 1 : 0), 0);
   const L = [[['Кузов', 'Bodywork'], Math.min(2100, m)], [['Краска', 'Paint'], Math.min(400, s)], [['Фары', 'Lamps'], n(D.lamp) * 350], [['Стёкла', 'Windows'], n(D.pane) * 450], [['Бамперы', 'Bumpers'], (D.bump[0] + D.bump[1]) * 250]].map(([t, v]) => [t, r50(v * k)]).filter(q => q[1]); return { sum: L.reduce((a, q) => a + q[1], 0), L }; }
 export const DEBT = 0.3;                                           // the share of every pay that goes to the car service while something is owed
+export const MEND = 400;                                         // from what damage on the navigator offers the way to a car service
 export const FINE = { left: 1500, petrol: 700, red: 150 }, HELP = 1000;
 export const FUEL = { m: 4e-4, s: 8e-4, cap: 60, start: 24 };      // litres a metre (at an even 50 km/h) and a second of the idle motor: a tank for some 150 km
 export const SHOT = 300, EVENT = 2, AWARD = 2;                     // a picture for the album; how much more than written there the incidents and the awards of the diary bring

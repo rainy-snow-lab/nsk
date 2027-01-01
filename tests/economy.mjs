@@ -1,5 +1,5 @@
 // node tests/economy.mjs : what everything costs in minutes of play. The ways are the medians of 60 orders taken in six quarters of the town.
-import { taxiPay, foodPay, FOOD_TIP, stopPay, TIP, streak, carClass, repair, RANK, FUEL, SHOT, HELP, FINE } from '../econ.js';
+import { taxiPay, foodPay, FOOD_TIP, stopPay, TIP, streak, carClass, repair, RANK, FUEL, SHOT, HELP, FINE, MEND } from '../econ.js';
 import { PRICE } from '../fuel.js'; import { GOODS, PAINT_PR } from '../home.js';
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok   ' : 'WRONG ') + t); }, r = Math.round;
 const ride = (v, rank, tip, clean) => { const len = 3200, to = 700, min = ((len + to) / 10 + 45) / 60, fuel = ((len + to) * FUEL.m + min * 60 * FUEL.s) * PRICE[95], sum = taxiPay(len) * carClass(v)[1] * (1 + tip) * streak(clean) * RANK[rank][2]; return { sum, fuel, min, m: (sum - fuel) / min }; };
@@ -11,4 +11,5 @@ const L = { 'a light knock': repair(hit(0.05, 0, 0, [0, 0])).sum, 'a parked car 
 for (const k in L) console.log(String(r(L[k])).padStart(7) + ' ₽ ' + String(min(L[k])).padStart(5) + ' min  ' + k);
 ok(M > 90 && M < 160, 'a plain minute of the taxi brings 90…160'); ok(a.fuel < a.sum * 0.2, 'petrol takes less than a fifth of the fare'); ok(walk > M * 0.6 && walk < M * 1.4 && bus > M * 0.6 && bus < M * 1.5, 'the three jobs are worth about the same'); ok(c.m < M * 3.3, 'the best is at most three times the plain one');
 ok(min(L['a light knock']) <= 4, 'a light knock: minutes'); ok(min(L['a parked car at 50 km/h']) <= 25, 'an accident: two or three rides'); ok(min(L['a wreck']) <= 65, 'a wreck: an hour at most'); ok(L['car: Большой кроссовер'] / b.m < 60 * 7, 'the dearest car: within seven hours of a good driver'); ok(L['car: Старая классика'] / M <= 60, 'the first car of one\'s own: within an hour');
+ok(L['a light knock'] < MEND && L['a parked car at 50 km/h'] > MEND * 1.5 && repair(hit(0.12, 1, 0, [1, 0])).sum >= MEND, 'the navigator offers a car service after an accident, not after a light knock');
 process.exit(bad ? 1 : 0);
