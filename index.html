@@ -1422,7 +1422,7 @@ function* chunkSteps(ch) {
   const park1 = () => { const i = parked.length / 5 - 1, [x, z, yaw, ci, sn] = parked.slice(-5), v = ty[(i * 5 + ci) % 3], V = CARV[v], p = { x, z, yaw, ci, sn, v, i, hl: V.z, hw: V.e.W * 0.93, ch, im: null, k: 0, m: null }; pks.push(p); PARK.put(p); };
   const shopGlow = (x, z, w) => { const c = SHOP_L[hash2(x, z) * SHOP_L.length | 0]; glows.push(x + w.nx * 0.5, z + w.nz * 0.5, 2.3, 15, c[0], c[1], c[2], w.nx, w.nz, 1); };
   const pool = (x, z, r) => pools.push(x, z, r), det = new Acc(false), detG = new Acc(false);
-  if (ch.pks) for (const p of ch.pks) PARK.out(p); ch.pks = pks; ch.obst = []; yield* LMP.plan(ch); ch.deco = ch.lampD; for (let i = 0, L = ch.lampS; i < L.length; i += 4) { lamps.push(L[i], L[i + 1], L[i + 2]); pool(L[i], L[i + 2], L[i + 3]); }
+  if (ch.pks) for (const p of ch.pks) { PARK.out(p); if (p.bd) CR.gone(p); } ch.pks = pks; ch.obst = []; yield* LMP.plan(ch); ch.deco = ch.lampD; for (let i = 0, L = ch.lampS; i < L.length; i += 4) { lamps.push(L[i], L[i + 1], L[i + 2]); pool(L[i], L[i + 2], L[i + 3]); }
   if (HS && !ch.solo) yield* HS.addBlock(ch);
   yield* FNC.plan(ch); PRC.plan(ch); yield* YRD.plan(ch);
   const gnd = f => { const t = LVB; LVB = null; f(); LVB = t; }, lampY = (y, x, z) => y + Math.max(-1, Math.min(1.3, lvOff(LVB, x, z)));
@@ -2001,7 +2001,7 @@ function spawnAgent(kind, px, pz, rMin, rMax) {
   }
   return false;
 }
-function removeAgent(i) { scene.remove(agents[i].mesh); agents[i] = agents[agents.length - 1]; agents.pop(); }
+function removeAgent(i) { scene.remove(agents[i].mesh); if (agents[i].bd) CR.gone(agents[i]); agents[i] = agents[agents.length - 1]; agents.pop(); }
 function advanceEdge(a) {   // walkers do not climb the footbridges
   const e = a.e, node = a.dir > 0 ? e.b : e.a, ok = a.kind === 0 ? carOK : pedOK; let tot = 0; const c = [], w = [];
   for (const e2 of nodeEdges[node]) { if (e2 === e || !ok(e2) || e2.a === e2.b) continue; if (a.kind === 0 && e2.one && e2.a !== node) continue; let wt = e2.name === e.name && e.name >= 0 ? 4 : 1; if (a.kind === 0) wt *= e2.cls <= 3 ? 2 : 0.6; c.push(e2); w.push(wt); tot += wt; }
