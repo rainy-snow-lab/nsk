@@ -3,6 +3,7 @@
 // One at a time, never during a story, at work, in a vehicle or indoors. The texts and the facts of the quiz are in eventtext.js.
 import { WHO, NAME, SAY, QUIZ, MATES } from './eventtext.js';
 import { createBody } from './cine.js';
+import { EVENT } from './econ.js';
 const hyp = Math.hypot, PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), R = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.random() * L.length | 0];
 const el = (q, c, x) => { const e = document.createElement(q); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 // where the visitor may want to go
@@ -83,7 +84,7 @@ export function createEvents(W) {
   function begin(id) { if (ev) finish(); const e = E[id]({ id }); if (!e) { clearAll(); return false; } ev = { id, ...e }; document.body.classList.add('evon'); T = 0; end_ = 0; hailed = 0; W.pack(); return true; }
   let hailed = 0; function hail(a, line, r = 15) { if (hailed || !near(a, r)) return; hailed = 1; a.mark = a.mark || 1; wave(a); add(line); }
   // ok: 1 done, 0 refused or missed. money; note: a line of its own
-  function close(ok, money = 0, note) { if (!ev || end_) return; end_ = 0.01; unaim(); task(''); X.classList.remove('on'); ev.space = ev.click = null; acts = []; S.last.unshift(ev.id); S.last.length = Math.min(S.last.length, 8); if (ok) { const f = !S.n[ev.id]; S.n[ev.id] = (S.n[ev.id] || 0) + 1; S.sum++; if (money) W.money(money); W.chime(); const n = Object.keys(S.n).length, all = Object.keys(NAME).length; W.toast((note ? L(note) + '. ' : '') + (money ? '+' + money + ' ₽. ' : '') + L(NAME[ev.id]) + ': ' + (f ? L(['случай', 'incident']) + ' ' + n + L([' из ', ' of ']) + all : L(['доброе дело', 'good deed']) + ' № ' + S.sum), 4600); } save(); wait = R(100, 200); for (const a of actors) { a.mark = 0; if (!a.gone && !a.stay) setTimeout(() => { if (actors.includes(a)) leave(a); }, a.linger === undefined ? 2600 : a.linger * 1000); } }
+  function close(ok, money = 0, note) { if (!ev || end_) return; money *= EVENT; end_ = 0.01; unaim(); task(''); X.classList.remove('on'); ev.space = ev.click = null; acts = []; S.last.unshift(ev.id); S.last.length = Math.min(S.last.length, 8); if (ok) { const f = !S.n[ev.id]; S.n[ev.id] = (S.n[ev.id] || 0) + 1; S.sum++; if (money) W.money(money); W.chime(); const n = Object.keys(S.n).length, all = Object.keys(NAME).length; W.toast((note ? L(note) + '. ' : '') + (money ? '+' + money + ' ₽. ' : '') + L(NAME[ev.id]) + ': ' + (f ? L(['случай', 'incident']) + ' ' + n + L([' из ', ' of ']) + all : L(['доброе дело', 'good deed']) + ' № ' + S.sum), 4600); } save(); wait = R(100, 200); for (const a of actors) { a.mark = 0; if (!a.gone && !a.stay) setTimeout(() => { if (actors.includes(a)) leave(a); }, a.linger === undefined ? 2600 : a.linger * 1000); } }
   function clearAll() { pin.mark = 0; if (pin.fl) pin.fl.visible = false; for (const a of [...actors]) drop(a); for (const o of [...props]) gone(o); W.solidsE([]); acts = []; for (const k in cast) delete cast[k]; }
   function finish() { if (!ev) return; if (ev.off) ev.off(); unaim(); task(''); X.classList.remove('on'); hush(); if (open) chessOff(); clearAll(); ev = null; document.body.classList.remove('evon'); }
   // things to do with the key E: place, radius, word on the button, text, action

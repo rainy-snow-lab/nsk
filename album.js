@@ -40,7 +40,7 @@ export const PLACES = [
   ['kalin', 'Площадь Калинина', 672, -468, 95, 'Красный проспект проходит через три большие площади. Калинина — северная, дальше к Оби лежат площади Ленина и Свердлова.', 1],
   ['red', 'Красный проспект', 0, 0, 0, 'Проспект длиной около семи километров прорубили через сосновый бор. До 1920 года он назывался Николаевским.', 1],
 ];
-export const REWARD = 150;
+import { SHOT as REWARD } from './econ.js'; export { REWARD };
 export function createAlbum(W) {
   const KEY = 'zael-album'; let got = {}; try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object' && !Array.isArray(v)) got = v; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (e) { for (const k in got) if (got[k].t) { delete got[k].t; try { localStorage.setItem(KEY, JSON.stringify(got)); return; } catch (er) {} } } };   // no room for pictures: the oldest lose theirs
