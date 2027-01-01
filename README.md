@@ -6,6 +6,8 @@ Houses, roads and stops are built from map data, and the relief comes from a sat
 
 The hour follows the clock of the real Novosibirsk, stays where you set it, or runs by itself, a day in a quarter of an hour. After dark every street lamp, shop window, headlight and garland lights the snow and the walls around it, and in hard frost pillars of light stand over the lamps.
 
+Cars have weight: a blow pushes, turns and dents them, lamps and windows break, signs, litter bins and light fences fall, and the other driver gets out to talk. There are 47 petrol stations where you fill the tank yourself or let the attendant do it, and car services that repair the damage.
+
 There are two stories to play: "New Year's Eve" (a postcard of 1961 and a walk before midnight, about 40 minutes) and "A Two-Day Stop" (two identical backpacks are swapped on a train, and a Swedish traveller has two days to find the one with his passport, about 40 minutes). Each story has its own music, written for the game. Between them the city has small incidents of its own: a car stuck in the snow, a lost dog, a game of chess on a bench.
 
 **Play:** https://rainy-snow-lab.github.io/nsk/
@@ -27,9 +29,10 @@ You need [Playwright](https://playwright.dev/) and a web server running in the p
 ```bash
 node tests/tour.js http://localhost:8000/ places
 node tests/monkey.js http://localhost:8000/ 1 40
+node tests/impact.mjs
 ```
 
-The first command tours the city; instead of `places` it also accepts `weather`, `modes`, `photo` and `memory`. The second plays at random: the first number sets the sequence of actions, the second is the duration in seconds.
+The first command tours the city; instead of `places` it also accepts `weather`, `modes`, `photo` and `memory`. The second plays at random: the first number sets the sequence of actions, the second is the duration in seconds. The third checks the physics of car collisions and needs neither a browser nor a server.
 
 After changing any file, rebuild the list used for offline play:
 
