@@ -57,7 +57,7 @@ export function createMotion(W) {   // W: terrH, terrG, nearestEdge, solidAt, ob
         vx += axT * h; vy += azT * h; if (Math.sign(vx) !== sg && av < 0.4 && !drive) vx = 0;
         if (help && av > 2.5) { const wt = clamp(vx * Math.tan(c.st) / (L * (1 + av * av / 1400)), -mu * G0 / av, mu * G0 / av), q = sstep(2.5, 6, av); c.w += clamp((wt - c.w) * 7, -5, 5) * h * q;   // yaw moment of the single braked wheels
           const vk = wt * LB * 0.6 - wt * av * av * 0.004, dv = vy - vk, a = Math.max(1.5, mu * G0 * 0.55); vy -= clamp(dv * 5, -a, a) * h * q; }
-        const k = sstep(0.8, 3.2, Math.abs(vx)), wk = vx * Math.tan(c.st) / L; if (k < 1) { const q = 1 - (1 - k) * Math.min(1, h * 25); c.w = wk + (c.w - wk) * q; vy = wk * LB + (vy - wk * LB) * q; }
+        const k = sstep(0.8, 3.2, Math.abs(vx)), wk = vx * Math.tan(c.st) / L; if (c.spun > 0) { c.spun -= h; if (Math.abs(c.w - wk) < 0.25 && Math.abs(vy) < 0.4) c.spun = 0; } else if (k < 1) { const q = 1 - (1 - k) * Math.min(1, h * 25); c.w = wk + (c.w - wk) * q; vy = wk * LB + (vy - wk * LB) * q; }
         c.vx = fx * vx + rx * vy - G0 * gx * h; c.vz = fz * vx + rz * vy - G0 * gz * h;
         if (!drive && Math.abs(vx) < 0.35 && Math.abs(vy) < 0.4 && Math.hypot(gx, gz) < sR.mu * 0.95) { c.vx = c.vz = c.w = 0; }   // the brakes hold the car on a slope
       } else { c.ax *= 0.98; c.w *= 1 - 0.2 * h; }

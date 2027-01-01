@@ -2,7 +2,7 @@
 // Pure numbers, nothing is drawn here (the dents, the splinters and the people are in crash.js). The same signs as in motion.js: h = the way the car looks (sin h, cos h),
 // w > 0 turns from +x to +z, which makes h smaller; so a point (lx, lz) from the centre moves with (vx - w lz, vz + w lx).
 const G0 = 9.81, clamp = (v, a, b) => v < a ? a : v > b ? b : v, hyp = Math.hypot;
-export const MASS = { hatch: 1080, logan: 1120, tucson: 1560, cruze: 1350, van: 2900, vaz07: 1030, niva: 1210, nexia: 1020, cx5: 1550, vaz04: 1020, uaz: 1750, bus: 13500, tro: 12500, tram: 21000 };
+export const MASS = { hatch: 1080, logan: 1120, tucson: 1560, cruze: 1350, van: 2900, vaz07: 1030, niva: 1210, nexia: 1020, cx5: 1550, vaz04: 1020, uaz: 1750, bus: 13500, trolleybus: 12500, minibus: 4300, tram: 21000 };
 export const body = o => { const b = Object.assign({ x: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, m: 1350, hl: 2.2, hw: 0.92 }, o); b.I = b.m * (b.hl * b.hl + b.hw * b.hw) / 3 * 1.05; return b; };
 
 // two boxes: the axis of the least overlap, n from B towards A, and one or two points where they touch
