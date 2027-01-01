@@ -25,7 +25,7 @@ export function createMotion(W) {   // W: terrH, terrG, nearestEdge, solidAt, ob
   const HELP = { on: true };
   function car(c, dt, thr, steer, hb) {
     const help = HELP.on && !hb;
-    if (c.w === undefined) carReset(c); c.hitV = 0; if (c.sx !== undefined && Math.hypot(c.sx - c.x, c.sz - c.z) > 12) { c.sx = undefined; c.w = 0; c.Y = null; c.air = 0; }
+    if (c.w === undefined) carReset(c); c.hitV = 0; if (c.stall > 0) { c.stall -= dt; thr = Math.min(0, thr); c.rpm *= Math.exp(-dt * 5); } if (c.dry) { thr = clamp(thr, -1, 0) * (c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h) > 0.6 ? 1 : 0); c.rpm *= Math.exp(-dt * 4); } if (thr > 0 && c.pw !== undefined) thr *= c.pw; if (c.pull) steer = clamp(steer + c.pull, -1, 1);   // what the accidents have left of the motor and of the wheels (crash.js), and an empty tank (fuel.js) if (c.sx !== undefined && Math.hypot(c.sx - c.x, c.sz - c.z) > 12) { c.sx = undefined; c.w = 0; c.Y = null; c.air = 0; }
     let fx = Math.sin(c.h), fz = Math.cos(c.h); surface(c.x + fx * LA, c.z + fz * LA, sF); surface(c.x - fx * LB, c.z - fz * LB, sR); if (HELP.on) for (const o of [sF, sR]) o.mu = Math.max(o.mu * 1.25, 0.34); c.surf = sR.k;
     const g = W.terrG(c.x, c.z, 2), gx = g[0], gz = g[1], n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
     c.gp = gx * fx + gz * fz; c.gr = gx * -fz + gz * fx;   // slope along the car and towards its right side
@@ -63,7 +63,7 @@ export function createMotion(W) {   // W: terrH, terrG, nearestEdge, solidAt, ob
       } else { c.ax *= 0.98; c.w *= 1 - 0.2 * h; }
       c.h -= c.w * h; c.x += c.vx * h; c.z += c.vz * h;
     }
-    c.rpm += ((spin > 0.2 && drive ? Math.min(5600, rw + 2200 * Math.min(1, spin)) : rw) - c.rpm) * Math.min(1, dt * 9); c.spin = spin; c.slip = slipV + (hb && sp0 > 1 ? sp0 * 0.4 : 0) + (braking && spin > 0 ? sp0 * 0.2 : 0);
+    if (!(c.stall > 0) && !c.dry) c.rpm += ((spin > 0.2 && drive ? Math.min(5600, rw + 2200 * Math.min(1, spin)) : rw) - c.rpm) * Math.min(1, dt * 9); c.spin = spin; c.slip = slipV + (hb && sp0 > 1 ? sp0 * 0.4 : 0) + (braking && spin > 0 ? sp0 * 0.2 : 0);
     // hops: the body flies on along its trajectory when the ground falls away faster
     const H = W.terrH(c.x, c.z), hv = Math.hypot(c.vx, c.vz); if (c.Y === null || Math.abs(c.Y - H) > 6) { c.Y = H; c.vY = 0; } const climb = c.vx * gx + c.vz * gz; c.vY -= G0 * dt; c.Y += c.vY * dt; c.air = c.Y - H;
     if (c.air <= 0.03 || c.air < 0.1 && c.vY <= climb) { const d = climb - c.vY; if (d > 1.2) { c.bzv -= Math.min(2.6, d * 0.45); if (d > 2.5) c.land = d; } c.Y = H; c.vY = climb; c.air = 0; }

@@ -1,4 +1,5 @@
 // The left bank: Karl Marx Square, Studencheskaya and the technical university (NSTU). Outlines are OpenStreetMap; heights, colours, signs and details were worked out by eye from street photographs, so they are approximate.
+import { fuelPlan } from './fuel.js';
 import { isPublic } from './rooms.js';
 import { note } from './sights.js';
 export function createMarks({ THREE, L, AT, SN, C, frame, text, cap, arch, FONT, BRZ }) {
@@ -264,11 +265,17 @@ export function createMarks({ THREE, L, AT, SN, C, frame, text, cap, arch, FONT,
     roof(B, R, H + 0.02); const k = longest(R), F = side(B, R[k], R[(k + 1) % R.length]); units(B, R, F, H, 3, sd, 1.4); }
 
   // ---------------------------------------------------------------- a petrol station: a canopy on posts, pumps under it, a price board
-  function fuel(B, ob, b) { const s = b.hd.s, R = ring(b), P = s.pal.map(C), k = longest(R), Y = 5.1, F = side(B, R[k], R[(k + 1) % R.length]), l = F.l, Q = depth(R, F);
-    each(B, R, (G, w) => { const J = lit(G); J.box(0, w, -0.12, 0.02, Y, Y + 0.95, L.plain, P[0], false); J.box(0, w, -0.15, -0.12, Y + 0.1, Y + 0.34, L.plain, P[1], false); if (w > 6) sign(J, w / 2, Y + 0.42, 0.42, s.name, P[2], 0.17, w - 1); }); roof(B, R, Y + 0.9);
-    for (const t of THREE.ShapeUtils.triangulateShape(R.map(v => new THREE.Vector2(...v)), [])) { const [a, c, d] = t.map(q => [R[q][0], Y, -R[q][1]]); lit(F).quad(a, c, d, d, [0, -1, 0], L.plain, C(0xe9ebec), 3, 3); }
-    const n = Math.max(1, Math.round(l / 8)), m = Q > 15 ? 2 : 1; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const p = l * (i + 0.5) / n, q = Q * (j + 0.5) / m; if (!inR(R, ...at2(F, p, q))) continue; const g0 = F.W(p, q, 0), y = Math.min(0, F.B.gnd(g0[0], g0[2])); F.box(p - 0.2, p + 0.2, q - 0.2, q + 0.2, y - 0.3, Y, L.plain, WH, false); F.box(p - 2.2, p + 2.2, q - 0.62, q + 0.62, y - 0.3, y + 0.16, L.panel, CON); for (const e of [-1.25, 1.25]) { F.box(p + e - 0.42, p + e + 0.42, q - 0.27, q + 0.27, y + 0.16, y + 1.75, L.plain, P[0], false); F.box(p + e - 0.36, p + e + 0.36, q - 0.29, q + 0.29, y + 1.05, y + 1.5, L.plain, DK, false); F.box(p + e - 0.44, p + e + 0.44, q - 0.29, q + 0.29, y + 1.75, y + 2.05, L.plain, P[1], false); if (F.B.near) for (const h of [-1, 1]) for (let z = 0; z < 3; z++) F.limb([p + e - 0.2 + z * 0.2, q + h * 0.3, y + 1], [p + e - 0.2 + z * 0.2, q + h * 0.42, y + 0.55], 0.03, 0.03, 4, [DK, C(0x2f8a4c), RED][z]); stop(ob, F, p + e - 0.3, q, p + e + 0.3, q); } glow(b, F, p, q + 2.2, 4.8); }
-    const x = -2.2, y = -3; F.box(x - 0.75, x + 0.75, y - 0.18, y + 0.18, -1, 6.2, L.plain, P[0]); const G = lit(F); G.box(x - 0.66, x + 0.66, y - 0.22, y - 0.18, 5, 6, L.plain, P[1], false); ['92', '95', 'ДТ', 'ГАЗ'].forEach((t, i) => { G.box(x - 0.66, x + 0.66, y - 0.21, y - 0.18, 1.6 + i * 0.8, 2.3 + i * 0.8, L.plain, DK, false); line(G, x - 0.3, 1.78 + i * 0.8, t.length > 2 ? 0.2 : 0.3, t, C(0xe8c02c), 3.25); }); stop(ob, F, x - 0.5, y, x + 0.5, y); }
+  function fuel(B, ob, b) { const s = b.hd.s, R = ring(b), P = s.pal.map(C), Y = 4.75, pl = fuelPlan(b.outer), a = Math.atan2(-pl.uz, pl.ux);
+    each(B, R, (G, w) => { const J = lit(G); G.box(0, w, -0.14, 0.02, Y, Y + 1, L.plain, P[0]); J.box(0, w, -0.16, -0.14, Y + 0.74, Y + 0.84, L.plain, P[1], false); J.box(0, w, -0.155, -0.14, Y + 0.02, Y + 0.06, L.plain, C(0xffffff), false); if (w > 6) sign(J, w / 2, Y + 0.16, 0.46, s.name, P[2], 0.19, w - 1); }); roof(B, R, Y + 0.95);
+    const F0 = side(B, R[0], R[1]); for (const t of THREE.ShapeUtils.triangulateShape(R.map(v => new THREE.Vector2(...v)), [])) { const [A, c, d] = t.map(q => [R[q][0], Y, -R[q][1]]); F0.B.quad(A, c, d, d, [0, -1, 0], L.siding, C(0xdfe2e4), [A, c, d, d].flatMap(q => [q[0] / 2.4, q[2] / 2.4])); }
+    // the concrete the cars stand on
+    for (const t of THREE.ShapeUtils.triangulateShape(R.map(v => new THREE.Vector2(...v)), [])) { const q = t.map(k => { const X = R[k][0], Z = -R[k][1]; return [X, (F0.B.gnd ? F0.B.gnd(X, Z) : 0) + 0.02, Z]; }); F0.B.quad(q[0], q[1], q[2], q[2], [0, 1, 0], L.concrete ?? L.plain, C(0x6f7174), [q[0], q[1], q[2], q[2]].flatMap(v => [v[0] / 3, v[2] / 3])); }
+    for (const c of pl.P) { const F = frame(B, c.x, -c.z, a, NONE), J = frame(B, c.x, -c.z, a, LIT), y = Math.min(0, F.B.gnd(c.x, c.z)); F.box(-2.5, 2.5, -0.56, 0.56, y - 0.3, y + 0.14, L.panel, CON); for (const e of [-1, 1]) F.lathe(e * 2.5, 0, [[y - 0.3, 0.56], [y + 0.14, 0.56], [y + 0.14, 0.02]], 12, L.panel, CON);
+      F.box(-0.17, 0.17, -0.17, 0.17, y, Y, L.plain, WH, false); F.box(-0.24, 0.24, -0.24, 0.24, y + 0.14, y + 1.25, L.plain, P[0]); F.box(-0.2, 0.2, -0.2, 0.2, Y - 0.35, Y, L.plain, P[1], false);
+      for (const e of [-1, 1]) { for (const q of [-0.36, 0.36]) F.limb([e * 2.72, q, y], [e * 2.72, q, y + 0.72], 0.045, 0.045, 7, C(0xe8b92a)); F.limb([e * 2.72, -0.36, y + 0.72], [e * 2.72, 0.36, y + 0.72], 0.045, 0.045, 7, C(0xe8b92a)); if (!F.B.near) F.box(e * 1.35 - 0.78, e * 1.35 + 0.78, -0.25, 0.25, y + 0.14, y + 2.15, L.plain, P[0]); for (const q of [-2.1, 2.1]) J.box(e * 1.9 - 0.42, e * 1.9 + 0.42, q - 0.42, q + 0.42, Y - 0.03, Y + 0.02, L.plain, C(0xffffff), false); }
+      // a bin, water for the windscreen
+      F.lathe(-0.48, 0.34, [[y + 0.14, 0.13], [y + 0.5, 0.15], [y + 0.5, 0.02]], 9, L.plain, C(0x2f6fb0)); F.box(0.34, 0.6, -0.44, -0.18, y + 0.14, y + 0.86, L.plain, DK);
+      stop(ob, F, -2.5, 0, 2.5, 0); } }
 
   // ---------------------------------------------------------------- a car showroom: two floors of glass, a band with the name, banners of the make
   function salon(B, ob, b) { const s = b.hd.s, R = ring(b), H = b.h, P = s.pal.map(C), M = mainOf(b, R);

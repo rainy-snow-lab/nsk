@@ -3201,5 +3201,11 @@ export const EN = {
 "открыть дверь в зал":"open the living-room door",
 "открыть дверь в спальню":"open the bedroom door",
 "открыть дверь тамбура":"open the porch door",
-"Записи птиц, собак, поезда и самолёта: ESC-50 / Freesound (CC0). Голоса синтезированы программами Silero и Kokoro, настоящие люди не говорят. Движок: three.js (MIT).":"Recordings of birds, dogs, a train and a plane: ESC-50 / Freesound (CC0). The voices are synthesised by Silero and Kokoro, no real people are speaking. Engine: three.js (MIT)."
+"Записи птиц, собак, поезда и самолёта: ESC-50 / Freesound (CC0). Голоса синтезированы программами Silero и Kokoro, настоящие люди не говорят. Движок: three.js (MIT).":"Recordings of birds, dogs, a train and a plane: ESC-50 / Freesound (CC0). The voices are synthesised by Silero and Kokoro, no real people are speaking. Engine: three.js (MIT).",
+"Пистолет":"Nozzle",
+"В бак":"Into the tank",
+"Стоп":"Stop",
+"Вынуть":"Take out",
+"Сервис":"Service",
+"Помощь":"Help"
 };
